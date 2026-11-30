@@ -2,32 +2,81 @@ export const CURRENT_LED_COUNT = 5;
 export const LED_ZONES = ['front', 'rear', 'trunk'];
 export const LED_TYPES = ['strip', 'spot', 'area'];
 
-// Área lógica atribuída a cada pixel físico. O usuário pode trocar livremente
-// a associação no editor; a posição física continua identificada pelo índice 1–5.
+// Áreas lógicas disponíveis. O número LED 1..5 continua sendo o índice físico
+// na cadeia WS2812B; esta lista define apenas onde cada pixel está instalado.
 export const LED_AREAS = [
-  { id: 'driver-seat', label: 'Banco / pés do motorista', group: 'front' },
-  { id: 'passenger-seat', label: 'Banco / pés do passageiro', group: 'front' },
-  { id: 'rear-left-seat', label: 'Banco traseiro esquerdo', group: 'rear' },
-  { id: 'rear-right-seat', label: 'Banco traseiro direito', group: 'rear' },
-  { id: 'dashboard', label: 'Painel dianteiro', group: 'front' },
-  { id: 'front-doors', label: 'Portas dianteiras', group: 'front' },
-  { id: 'rear-doors', label: 'Portas traseiras', group: 'rear' },
-  { id: 'front-footwell', label: 'Pés dianteiros', group: 'front' },
-  { id: 'rear-footwell', label: 'Pés traseiros', group: 'rear' },
-  { id: 'center-console', label: 'Console central', group: 'front' },
-  { id: 'trunk', label: 'Porta-malas', group: 'trunk' },
+  { id: 'driver-seat', label: 'Lado esquerdo • motorista', shortLabel: 'MOTORISTA', group: 'front' },
+  { id: 'passenger-seat', label: 'Lado direito • passageiro', shortLabel: 'PASSAGEIRO', group: 'front' },
+  { id: 'dashboard', label: 'Centro dianteiro • painel', shortLabel: 'PAINEL', group: 'front' },
+  { id: 'center-console', label: 'Console central', shortLabel: 'CONSOLE', group: 'front' },
+  { id: 'driver-footwell', label: 'Pés do motorista', shortLabel: 'PÉS MOTORISTA', group: 'front' },
+  { id: 'passenger-footwell', label: 'Pés do passageiro', shortLabel: 'PÉS PASSAGEIRO', group: 'front' },
+  { id: 'front-footwell', label: 'Pés dianteiros • área conjunta', shortLabel: 'PÉS FRENTE', group: 'front' },
+  { id: 'front-doors', label: 'Portas dianteiras', shortLabel: 'PORTAS FRENTE', group: 'front' },
+  { id: 'rear-left-seat', label: 'Banco traseiro esquerdo', shortLabel: 'TRASEIRO ESQ.', group: 'rear' },
+  { id: 'rear-right-seat', label: 'Banco traseiro direito', shortLabel: 'TRASEIRO DIR.', group: 'rear' },
+  { id: 'rear-left-footwell', label: 'Pés traseiros esquerdo', shortLabel: 'PÉS TRAS. ESQ.', group: 'rear' },
+  { id: 'rear-right-footwell', label: 'Pés traseiros direito', shortLabel: 'PÉS TRAS. DIR.', group: 'rear' },
+  { id: 'rear-footwell', label: 'Pés traseiros • área conjunta', shortLabel: 'PÉS TRASEIRA', group: 'rear' },
+  { id: 'rear-doors', label: 'Portas traseiras', shortLabel: 'PORTAS TRAS.', group: 'rear' },
+  { id: 'trunk', label: 'Porta-malas', shortLabel: 'PORTA-MALAS', group: 'trunk' },
 ];
 
 export const LED_AREA_LABELS = Object.fromEntries(LED_AREAS.map((area) => [area.id, area.label]));
 export const getLedArea = (areaId) => LED_AREAS.find((area) => area.id === areaId) || LED_AREAS[0];
 export const getLedAreaLabel = (areaId) => getLedArea(areaId).label;
+export const getLedAreaShortLabel = (areaId) => getLedArea(areaId).shortLabel;
+
+// Posições sugeridas no mapa técnico. São referências visuais, não sensores físicos.
+// O proprietário pode arrastar qualquer ponto depois de selecionar a área.
+export const LED_AREA_POSITIONS = {
+  'driver-seat': { x: 28, y: 32 },
+  'passenger-seat': { x: 72, y: 32 },
+  dashboard: { x: 50, y: 22 },
+  'center-console': { x: 50, y: 52 },
+  'driver-footwell': { x: 29, y: 44 },
+  'passenger-footwell': { x: 71, y: 44 },
+  'front-footwell': { x: 50, y: 45 },
+  'front-doors': { x: 14, y: 35 },
+  'rear-left-seat': { x: 30, y: 68 },
+  'rear-right-seat': { x: 70, y: 68 },
+  'rear-left-footwell': { x: 30, y: 82 },
+  'rear-right-footwell': { x: 70, y: 82 },
+  'rear-footwell': { x: 50, y: 83 },
+  'rear-doors': { x: 14, y: 72 },
+  trunk: { x: 50, y: 94 },
+};
+
+export const getLedAreaPosition = (areaId) => LED_AREA_POSITIONS[areaId] || LED_AREA_POSITIONS['center-console'];
+
+// Posição aproximada dos pontos na fotografia de cabine (prévia Ambiente).
+// É independente do diagrama técnico e não substitui a posição física do pixel.
+export const LED_SCENE_PREVIEW_POSITIONS = {
+  'driver-seat': { x: 27, y: 57 },
+  'passenger-seat': { x: 73, y: 57 },
+  dashboard: { x: 50, y: 38 },
+  'center-console': { x: 50, y: 65 },
+  'driver-footwell': { x: 28, y: 82 },
+  'passenger-footwell': { x: 72, y: 82 },
+  'front-footwell': { x: 50, y: 82 },
+  'front-doors': { x: 11, y: 58 },
+  'rear-left-seat': { x: 34, y: 73 },
+  'rear-right-seat': { x: 66, y: 73 },
+  'rear-left-footwell': { x: 34, y: 88 },
+  'rear-right-footwell': { x: 66, y: 88 },
+  'rear-footwell': { x: 50, y: 88 },
+  'rear-doors': { x: 9, y: 76 },
+  trunk: { x: 50, y: 94 },
+};
+
+export const getLedScenePreviewPosition = (areaId) => LED_SCENE_PREVIEW_POSITIONS[areaId] || LED_SCENE_PREVIEW_POSITIONS['center-console'];
 
 const DEFAULTS = [
-  { name: 'Motorista', area: 'driver-seat', zone: 'front', x: 34, y: 65, type: 'strip', length: 27, thickness: 7, color: '#8B5CFF', opacity: 100 },
-  { name: 'Passageiro', area: 'passenger-seat', zone: 'front', x: 66, y: 65, type: 'strip', length: 27, thickness: 7, color: '#8B5CFF', opacity: 100 },
-  { name: 'Traseira esquerda', area: 'rear-left-seat', zone: 'rear', x: 36, y: 84, type: 'strip', length: 23, thickness: 7, color: '#22C7E8', opacity: 100 },
-  { name: 'Traseira direita', area: 'rear-right-seat', zone: 'rear', x: 64, y: 84, type: 'strip', length: 23, thickness: 7, color: '#22C7E8', opacity: 100 },
-  { name: 'Porta-malas', area: 'trunk', zone: 'trunk', x: 50, y: 94, type: 'area', length: 20, thickness: 12, color: '#8B5CFF', opacity: 85 },
+  { name: 'Lado do motorista', area: 'driver-seat', zone: 'front', x: 27, y: 34, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
+  { name: 'Lado do passageiro', area: 'passenger-seat', zone: 'front', x: 73, y: 34, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
+  { name: 'Console central', area: 'center-console', zone: 'front', x: 50, y: 53, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
+  { name: 'Pés traseiros esquerdo', area: 'rear-left-footwell', zone: 'rear', x: 34, y: 73, type: 'spot', length: 16, thickness: 7, color: '#22C7E8', opacity: 100 },
+  { name: 'Porta-malas', area: 'trunk', zone: 'trunk', x: 50, y: 91, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
 ];
 
 const clamp = (value, min, max, fallback) => {
@@ -37,10 +86,10 @@ const clamp = (value, min, max, fallback) => {
 
 function inferArea(entry, index) {
   if (LED_AREAS.some((area) => area.id === entry?.area)) return entry.area;
-  // Migração transparente dos mapas antigos que tinham apenas front/rear/trunk.
+  // Migração transparente de IDs antigos e mapas que tinham apenas front/rear/trunk.
   if (entry?.zone === 'trunk') return 'trunk';
   if (entry?.zone === 'rear') return index === 2 ? 'rear-left-seat' : 'rear-right-seat';
-  if (entry?.zone === 'front') return index === 0 ? 'driver-seat' : 'passenger-seat';
+  if (entry?.zone === 'front') return index === 0 ? 'driver-seat' : index === 1 ? 'passenger-seat' : 'center-console';
   return DEFAULTS[index]?.area || 'driver-seat';
 }
 
@@ -51,14 +100,16 @@ export function createDefaultLedMap() {
 export function normalizeLedEntry(entry, index) {
   const fallback = DEFAULTS[index] || DEFAULTS[0];
   const area = inferArea(entry, index);
-  const group = getLedArea(area).group;
+  const areaInfo = getLedArea(area);
   const color = typeof entry?.color === 'string' && /^#[0-9a-f]{6}$/i.test(entry.color) ? entry.color.toLowerCase() : fallback.color;
   return {
     id: `led-${index + 1}`,
     index: index + 1,
-    name: String(entry?.name || fallback.name).trim().slice(0, 32) || fallback.name,
+    name: String(entry?.name || areaInfo.label || fallback.name).trim().slice(0, 32) || areaInfo.label,
     area,
-    zone: group,
+    areaLabel: areaInfo.label,
+    shortLabel: areaInfo.shortLabel,
+    zone: areaInfo.group,
     x: Math.round(clamp(entry?.x, 3, 97, fallback.x)),
     y: Math.round(clamp(entry?.y, 4, 96, fallback.y)),
     type: LED_TYPES.includes(entry?.type) ? entry.type : fallback.type,

@@ -5,7 +5,7 @@ import { CONFIG_KEY, LEGACY_KEY, loadConfig, saveConfig, validateBackup } from '
 import { createRelayModuleTemplate, normalizeOutput } from '../src/core/module-registry.js';
 import { createAutomationDraft } from '../src/core/automation-store.js';
 import { BLE_SERVICE_UUID, BLE_CHARACTERISTIC_UUID, BLE_COMMANDS, VoyageBleClient } from '../src/core/ble-client.js';
-import { parseFirmwareInfo, makeLedScanCommand } from '../src/core/led-mapping.js';
+import { parseFirmwareInfo, makeLedScanCommand, getLedScenePreviewPosition } from '../src/core/led-mapping.js';
 
 const memory = new Map();
 globalThis.localStorage = {
@@ -284,13 +284,13 @@ test('controles de efeito exibem os seis modos implementados no firmware pareado
 });
 
 
-import { createDefaultLedMap, normalizeLedEntry, normalizeLedMap, makeLedTestCommand, makeLedColorCommand, LED_AREAS, getLedArea, getLedAreaLabel } from '../src/core/led-mapping.js';
+import { createDefaultLedMap, normalizeLedEntry, normalizeLedMap, makeLedTestCommand, makeLedColorCommand, LED_AREAS, getLedArea, getLedAreaLabel, getLedAreaShortLabel, getLedAreaPosition } from '../src/core/led-mapping.js';
 
 test('mapa inicial identifica cinco pixels físicos com nome, zona e posição editável', () => {
   const map = createDefaultLedMap();
   assert.equal(map.length, 5);
-  assert.equal(map[0].name, 'Motorista');
-  assert.equal(map[1].name, 'Passageiro');
+  assert.equal(map[0].name, 'Lado do motorista');
+  assert.equal(map[1].name, 'Lado do passageiro');
   assert.equal(map[4].zone, 'trunk');
   assert.ok(map.every((item) => item.x >= 3 && item.x <= 97 && item.y >= 4 && item.y <= 96));
 });
@@ -299,7 +299,7 @@ test('normalização de mapeamento limita coordenadas e tipos desconhecidos', ()
   const map = normalizeLedMap([{ name: 'LED extremo', x: 999, y: -10, type: 'unknown', color: 'red' }]);
   assert.equal(map[0].x, 97);
   assert.equal(map[0].y, 4);
-  assert.equal(map[0].type, 'strip');
+  assert.equal(map[0].type, 'spot');
   assert.match(map[0].color, /^#[0-9a-f]{6}$/i);
   assert.equal(map.length, 5);
 });
@@ -349,12 +349,16 @@ test('manifesto público do firmware 0.5.1 descreve UUIDs, teste, cor por pixel 
   assert.match(manifest, /Pixels endereçáveis: 5/);
 });
 
-test('mapa de LEDs usa fotografia neutra e de alta resolução no pipeline Vite', () => {
+test('mapa técnico não utiliza fotografia e apresenta apenas regiões abstratas e pontos identificados', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /import zoneMapNeutralUrl from '\.\/themes\/land-rover\/zone-map-neutral\.webp'/);
-  assert.match(main, /src="\$\{zoneMapNeutralUrl\}"/);
-  assert.ok(existsSync(new URL('../src/themes/land-rover/zone-map-neutral.webp', import.meta.url)));
-  assert.ok(!main.includes('CABIN_SCENE_IMAGES'));
+  assert.match(main, /function ledSchematicMarkup/);
+  assert.match(main, /led-map-region-front/);
+  assert.match(main, /led-map-region-center/);
+  assert.match(main, /led-map-region-rear/);
+  assert.match(main, /led-map-region-trunk/);
+  assert.doesNotMatch(main, /zoneMapNeutralUrl|class=\"ambient-zone-photo\"/);
+  assert.match(main, /led-marker-dot/);
+  assert.match(main, /PIXEL FÍSICO|LED \\${led\.index}/);
 });
 
 test('firmware 0.5.1 anuncia recursos BLE em pacote curto e comando LC cabe no MTU padrão', () => {
@@ -384,16 +388,17 @@ test('editor de LEDs alimenta a prévia Ambiente, Zonas e Modo Desenvolvedor', (
   assert.match(main, /saveLedMapConfig\(\);[\s\S]{0,220}renderLedLightingMarkers\(\);[\s\S]{0,100}renderLightingVisuals\(\);/);
 });
 
-test('mapa de zonas e editor compartilham uma imagem neutra; cenas mantêm fotos próprias nos cartões', () => {
+test('mapa de zonas e editor usam diagrama sem fotografia; somente cenas mantêm imagens próprias', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../src/themes/land-rover/experience.css', import.meta.url), 'utf8');
+  assert.match(main, /function ledSchematicMarkup/);
+  assert.match(main, /led-map-region-front/);
+  assert.match(main, /led-map-region-trunk/);
+  assert.doesNotMatch(main, /ambientZonePhoto|ledMapPhoto|zoneMapNeutralUrl/);
   assert.match(main, /function updateSceneCabinImages\(\)/);
-  assert.match(main, /ambientZonePhoto/);
-  assert.match(main, /ledMapPhoto/);
-  assert.match(main, /cabinPanel\.style\.backgroundImage/);
-  assert.match(css, /zone-map-neutral\.webp/);
   for (const name of ['flora','sport','sport-pulse','moonlight','ocean','aurora','sunset','relax']) {
-    assert.ok(existsSync(new URL(`../src/themes/land-rover/scenes/${name}.webp`, import.meta.url)));
+    assert.match(css, new RegExp(`ambient-theme-card\\.theme-${name}:before`));
+    assert.match(css, new RegExp(`url\\('./scenes/${name}\\.webp'\\)`));
   }
 });
 
@@ -472,7 +477,7 @@ test('mapa LED suporta atribuição granular para bancos, painel, portas, pés e
   assert.ok(LED_AREAS.some((area) => area.id === 'dashboard'));
   assert.ok(LED_AREAS.some((area) => area.id === 'trunk'));
   assert.equal(getLedArea('trunk').group, 'trunk');
-  assert.equal(getLedAreaLabel('passenger-seat'), 'Banco / pés do passageiro');
+  assert.equal(getLedAreaLabel('passenger-seat'), 'Lado direito • passageiro');
 });
 
 test('migração de mapa antigo preserva zonas e atribui áreas granulares sem perder os cinco índices', () => {
@@ -522,17 +527,18 @@ test('editor atualiza posição, comprimento, espessura, tipo, nome e cor do mar
   assert.match(main, /marker\.style\.top = `\$\{item\.y\}%`/);
   assert.match(main, /--led-length/);
   assert.match(main, /--led-thickness/);
-  assert.match(main, /classList\.toggle\('led-map-marker-strip'/);
-  assert.match(main, /label\.textContent = `\$\{item\.name\}/);
+  assert.match(main, /marker\.classList\.toggle\('led-map-marker-strip'/);
+  assert.match(main, /areaLabel\.textContent = item\.shortLabel/);
 });
 
-test('marcadores do mapa técnico são identificadores estáticos sobre a foto neutra', () => {
+test('marcadores do mapa técnico são estáticos sobre o esquema abstrato, sem foto', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../src/themes/land-rover/experience.css', import.meta.url), 'utf8');
-  assert.match(main, /const opacity = 1;/);
-  assert.match(main, /--led-index:\$\{led\.index\}/);
-  assert.match(css, /Os pontos do mapa técnico/);
-  assert.match(css, /\.led-map-stage\.lighting-off \.led-map-marker:before \{ opacity: 1; \}/);
+  assert.match(main, /led-marker-dot/);
+  assert.match(main, /PIXEL FÍSICO/);
+  assert.match(css, /mapa de pontos, sem fotografia de carro/);
+  assert.match(css, /\.led-map-marker:before,\.led-zone-marker:before \{ content:none !important/);
+  assert.doesNotMatch(main.slice(main.indexOf('function ledSchematicMarkup'), main.indexOf('const app =')), /<img/);
 });
 
 
@@ -586,4 +592,87 @@ test('manifesto público do firmware 0.5.4 documenta leitura GATT e payload INFO
   assert.match(firmware, /onRead\(\)/);
   assert.match(firmware, /readValue\(\)/);
   assert.match(firmware, /3\.3\.12/);
+});
+
+
+test('mapa técnico usa pontos sem fotografia e separa nome da área do índice físico', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /led-map-canvas/);
+  assert.match(main, /led-map-region-front/);
+  assert.match(main, /PIXEL FÍSICO • LED/);
+  assert.match(main, /attachLedMarkerDragging\(\)/);
+  assert.doesNotMatch(main, /bindLedMapDragging\(\)/);
+  assert.match(main, /TESTAR PIXEL/);
+});
+
+test('área selecionada sugere uma posição coerente no mapa sem alterar o índice físico', () => {
+  const map = normalizeLedMap(createDefaultLedMap());
+  const physicalIndex = map[2].index;
+  const driverFootwell = getLedAreaPosition('driver-footwell');
+  assert.equal(getLedAreaLabel('driver-footwell'), 'Pés do motorista');
+  assert.deepEqual(driverFootwell, { x: 29, y: 44 });
+  assert.equal(map[2].index, physicalIndex);
+  assert.equal(physicalIndex, 3);
+});
+
+
+test('Home usa imagens distintas por função e mantém a saudação temporária de três segundos', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/themes/land-rover/experience.css', import.meta.url), 'utf8');
+  assert.ok(css.includes(".home-feature-lighting:before { background-image:url('./land-rover-cabin.webp')"));
+  assert.ok(css.includes(".home-feature-camera:before { background-image:url('./land-rover-hero.webp')"));
+  assert.ok(css.includes(".home-feature-scenes:before { background-image:url('./scenes/flora.webp')"));
+  assert.match(main, /}, 3000\);/);
+});
+
+test('aplicativo anima os cinco indicadores em sequência ao conectar', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /function playConnectionSequence\(\)/);
+  assert.match(main, /connection-flash/);
+  assert.match(main, /SEQUÊNCIA DE CONEXÃO/);
+  assert.match(main, /index \* 160/);
+});
+
+test('prévia de ambiente posiciona cada pixel pela área lógica, sem usar uma fila decorativa', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /getLedScenePreviewPosition\(led\.area\)/);
+  assert.match(main, /left:\$\{preview\.x\}%/);
+  assert.match(main, /top:\$\{preview\.y\}%/);
+  assert.doesNotMatch(main, /chainPositions = \[14, 32, 50, 68, 86\]/);
+});
+
+
+test('prévia de ambiente posiciona os LEDs pela área lógica e mantém o pixel físico separado', () => {
+  const driver = getLedScenePreviewPosition('driver-footwell');
+  const passenger = getLedScenePreviewPosition('passenger-footwell');
+  const trunk = getLedScenePreviewPosition('trunk');
+  assert.deepEqual(driver, { x: 28, y: 82 });
+  assert.deepEqual(passenger, { x: 72, y: 82 });
+  assert.deepEqual(trunk, { x: 50, y: 94 });
+});
+
+test('cor editada no desenvolvedor é enviada somente ao pixel físico selecionado', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /sendCommand\(makeLedColorCommand\(currentLed\.index, currentLed\.color\)\)/);
+  assert.doesNotMatch(main, /state\.ledMap\.filter\(\(item\) => item\.area === led\.area\)\.forEach\(\(item\) => sendCommand\(makeLedColorCommand/);
+});
+
+test('mapa técnico identifica cada ponto pela área e pelo índice físico', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /led-marker-area/);
+  assert.match(main, /led-marker-index.*PIXEL \$\{led\.index\}/);
+  assert.match(main, /PIXEL FÍSICO/);
+  assert.match(main, /FRENTE DO VEÍCULO|FRENTE/);
+  assert.match(main, /PORTA-MALAS/);
+});
+
+test('firmware 0.5.5 prevê sequência física na inicialização e ao conectar BLE', () => {
+  const firmware = readFileSync(new URL('../../VoyageCore-0.5.5-ESP32S3-5pixels-PRIVATE/VoyageCore-0.5.5-ESP32S3-5pixels/VoyageCore-0.5.5-ESP32S3-5pixels.ino', import.meta.url), 'utf8');
+  assert.match(firmware, /FW_VERSION "0\.5\.5"/);
+  assert.match(firmware, /indicatorSequencePending = true/);
+  assert.match(firmware, /void onConnect\(BLEServer \*server\)/);
+  assert.match(firmware, /pixels\.setPixelColor\(indicatorSequenceIndex, pixels\.Color\(150, 130, 92\)\)/);
+  assert.match(firmware, /INDICATOR_SEQUENCE_STEP_MS = 165/);
 });

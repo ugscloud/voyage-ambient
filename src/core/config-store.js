@@ -31,7 +31,9 @@ export function createDefaultConfig() {
         'driver-seat': '#91B4D8', 'passenger-seat': '#91B4D8',
         'rear-left-seat': '#91B4D8', 'rear-right-seat': '#91B4D8',
         dashboard: '#91B4D8', 'front-doors': '#91B4D8', 'rear-doors': '#91B4D8',
-        'front-footwell': '#91B4D8', 'rear-footwell': '#91B4D8', 'center-console': '#91B4D8', trunk: '#91B4D8',
+        'front-footwell': '#91B4D8', 'driver-footwell': '#91B4D8', 'passenger-footwell': '#91B4D8',
+        'rear-footwell': '#91B4D8', 'rear-left-footwell': '#91B4D8', 'rear-right-footwell': '#91B4D8',
+        'center-console': '#91B4D8', trunk: '#91B4D8',
       },
       ledMap: createDefaultLedMap(),
     },
@@ -44,7 +46,7 @@ export function createDefaultConfig() {
       {
         id: 'ambient-led-chain', type: 'lighting-rgb', name: 'Iluminação ambiente',
         installed: true, state: 'working', transport: 'ble-legacy', ledCount: 5,
-        note: 'Cinco pixels WS2812B em cadeia no GPIO 12. O firmware Voyage Core 0.5.2 habilita cor e efeitos por pixel; a atribuição de áreas é configurada no aplicativo.',
+        note: 'Cinco pixels WS2812B em cadeia no GPIO 12. O firmware Voyage Core 0.5.x habilita cor e efeitos por pixel; a atribuição das áreas é configurada no aplicativo.',
       },
       {
         id: 'relay-5-template', type: 'relay-output', name: 'Módulo de 5 relés',

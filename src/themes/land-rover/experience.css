@@ -555,3 +555,475 @@
 #ambientCabinLedMarkers[data-effect="TWINKLE"] .ambient-live-led:before { animation: voyage-led-twinkle var(--led-animation-duration,1000ms) ease-in-out infinite; animation-delay: calc(var(--led-index,1) * -140ms); }
 @keyframes voyage-led-cascade { 0%,100% { opacity:.08; filter:brightness(.8); } 42% { opacity:1; filter:brightness(1.5); } }
 @keyframes voyage-led-twinkle { 0%,100% { opacity:.12; filter:brightness(.75); } 25%,62% { opacity:1; filter:brightness(1.7); } }
+
+/* === Refinamento do proprietário: home premium, mapa técnico sem fotografia e identificação por área === */
+.home-hero {
+  background-position: 61% 48%;
+  padding: clamp(22px,2.7vw,42px) clamp(24px,3.2vw,52px) 23px;
+}
+.home-hero:before {
+  background:
+    linear-gradient(90deg,rgba(3,8,14,.86) 0%,rgba(3,8,14,.58) 31%,rgba(3,8,14,.11) 73%,rgba(3,8,14,.22) 100%),
+    linear-gradient(0deg,rgba(3,8,14,.96) 0%,rgba(3,8,14,.24) 45%,rgba(3,8,14,.12) 100%);
+}
+.home-welcome-wrap { top:30%; left:clamp(30px,5.4vw,88px); max-width:min(52%,620px); }
+.home-welcome-rule { width:74px; margin-bottom:18px; }
+.home-greeting { font-size:clamp(36px,4.4vw,66px); letter-spacing:-.7px; }
+.home-hero-spacer { min-height:190px; }
+.home-hero-cards { gap:13px; }
+.home-feature-card {
+  min-height:166px;
+  border:1px solid rgba(225,235,240,.24);
+  border-radius:15px;
+  padding:18px 18px 14px;
+  background:linear-gradient(145deg,rgba(18,29,40,.9),rgba(4,9,15,.9));
+  backdrop-filter:blur(18px) saturate(1.12);
+}
+.home-feature-card:before { opacity:.95; background-position:center; }
+.home-feature-card:after { background:linear-gradient(115deg,rgba(3,8,14,.76),rgba(3,8,14,.22) 56%,rgba(3,8,14,.72)); }
+.home-feature-lighting:before { background-image:url('./land-rover-cabin.webp'); background-position:center 46%; }
+.home-feature-camera:before { background-image:url('./scenes/moonlight.webp'); background-position:center; }
+.home-feature-vehicle:before { background-image:url('./scenes/sunset.webp'); background-position:center; }
+.home-feature-scenes:before { background-image:url('./scenes/flora.webp'); background-position:center; }
+.home-feature-card:hover { transform:translateY(-3px); border-color:rgba(227,207,164,.8); }
+.feature-card-icon { font-size:25px; margin-bottom:17px; }
+.feature-card-copy b { font-size:clamp(15px,1.3vw,20px); letter-spacing:.1px; }
+.feature-card-copy em { font-size:8px; }
+.home-hero-footer { padding-top:17px; }
+.home-hero-live { flex-wrap:wrap; justify-content:flex-end; }
+.home-hero-live small { flex-basis:100%; margin-left:15px; color:rgba(216,226,232,.55); font-size:6px; letter-spacing:1px; text-align:right; }
+
+/* Cenas usam fotos próprias; o mapa técnico abaixo permanece neutro e fixo. */
+.ambient-cabin-panel { background-image:var(--cabin-scene-image,url('./land-rover-cabin.webp')); background-size:cover; background-position:center 48%; }
+.ambient-cabin-panel[data-scene="flora"] { --cabin-scene-image:url('./scenes/flora.webp'); }
+.ambient-cabin-panel[data-scene="sport"] { --cabin-scene-image:url('./scenes/sport.webp'); }
+.ambient-cabin-panel[data-scene="sport-pulse"] { --cabin-scene-image:url('./scenes/sport-pulse.webp'); }
+.ambient-cabin-panel[data-scene="moonlight"] { --cabin-scene-image:url('./scenes/moonlight.webp'); }
+.ambient-cabin-panel[data-scene="ocean"] { --cabin-scene-image:url('./scenes/ocean.webp'); }
+.ambient-cabin-panel[data-scene="aurora"] { --cabin-scene-image:url('./scenes/aurora.webp'); }
+.ambient-cabin-panel[data-scene="sunset"] { --cabin-scene-image:url('./scenes/sunset.webp'); }
+.ambient-cabin-panel[data-scene="relax"] { --cabin-scene-image:url('./scenes/relax.webp'); }
+
+/* Diagrama SVG superior: não é fotografia e não mostra nenhum LED aceso. */
+.led-schematic {
+  position:absolute; inset:0; isolation:isolate; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(ellipse at 50% 44%,rgba(55,75,91,.25),transparent 53%),linear-gradient(145deg,#111d27,#070d14 72%);
+}
+.led-schematic:before,.led-schematic:after { content:""; position:absolute; pointer-events:none; }
+.led-schematic:before { inset:8% 18%; border:1px solid rgba(214,226,233,.06); border-radius:48%; }
+.led-schematic:after { width:1px; top:7%; bottom:7%; left:50%; background:linear-gradient(transparent,rgba(222,232,237,.08),transparent); }
+.led-schematic-svg { position:relative; z-index:1; width:auto; height:86%; max-width:62%; overflow:visible; filter:drop-shadow(0 15px 24px rgba(0,0,0,.5)); }
+.schematic-shadow { fill:rgba(0,0,0,.58); transform:translateY(8px); }
+.schematic-body { fill:url(#schematicBody); stroke:rgba(219,231,237,.7); stroke-width:3; }
+.schematic-roofline { fill:none; stroke:rgba(174,194,205,.3); stroke-width:2; }
+.schematic-glass { fill:url(#schematicGlass); stroke:rgba(175,198,211,.48); stroke-width:2; }
+.schematic-dash,.schematic-bumper { fill:none; stroke:rgba(222,232,237,.55); stroke-width:3; stroke-linecap:round; }
+.schematic-seat { fill:url(#schematicSeat); stroke:rgba(195,211,220,.43); stroke-width:2; }
+.schematic-seat-detail { fill:none; stroke:rgba(213,224,230,.18); stroke-width:2; stroke-linecap:round; }
+.schematic-console { fill:#111c25; stroke:rgba(181,201,211,.4); stroke-width:2; }
+.schematic-console-detail { fill:#263640; stroke:rgba(197,213,221,.24); stroke-width:1.5; }
+.schematic-divider { stroke:rgba(186,203,212,.12); stroke-width:2; stroke-dasharray:5 7; }
+.schematic-mirror,.schematic-wheel { fill:none; stroke:rgba(178,197,207,.55); stroke-width:5; stroke-linecap:round; }
+.schematic-front-label,.schematic-center-label,.schematic-rear-label { fill:rgba(201,216,224,.52); font:600 10px Roboto,Arial,sans-serif; letter-spacing:2px; }
+.led-schematic-direction { position:absolute; z-index:2; left:0; right:0; display:flex; align-items:center; justify-content:center; gap:8px; color:rgba(225,235,240,.6); font-size:7px; letter-spacing:2px; pointer-events:none; }
+.led-schematic-front { top:10px; }
+.led-schematic-rear { bottom:10px; }
+.led-schematic-direction i { width:26px; height:1px; background:rgba(219,202,163,.55); }
+.led-schematic-legend { position:absolute; z-index:2; top:50%; left:12px; right:12px; display:flex; justify-content:space-between; transform:translateY(-50%); color:rgba(188,203,211,.4); font-size:6px; letter-spacing:.7px; pointer-events:none; }
+.led-schematic-legend span { display:flex; align-items:center; gap:5px; }
+.led-schematic-legend i { display:inline-block; width:5px; height:5px; border-radius:50%; background:#b9c6ce; }
+.led-schematic-legend .legend-left { background:#b9c6ce; }
+.led-schematic-legend .legend-right { background:#d5c69f; }
+.led-schematic-markers { position:absolute; z-index:5; inset:0; }
+.ambient-zone-preview { aspect-ratio:16 / 10; min-height:270px; max-height:420px; background:#0b1118; }
+.led-zone-preview { height:auto; min-height:285px; max-height:430px; }
+.led-zone-preview .led-schematic-svg { height:82%; max-width:50%; }
+.led-zone-preview .led-schematic-legend { display:none; }
+.led-map-stage { min-height:405px; height:clamp(365px,44vw,520px); background:#0b1118; border-color:rgba(213,195,151,.22); }
+.led-map-stage .led-schematic-svg { height:84%; max-width:54%; }
+.led-map-stage-label { z-index:8; bottom:10px; color:rgba(218,229,235,.62); }
+.led-map-stage-label span { letter-spacing:1.6px; }
+
+/* Marcadores técnicos estáticos: o ponto indica a área e a etiqueta indica o pixel físico. */
+.led-map-marker,.led-zone-marker {
+  position:absolute; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  width:auto; height:auto; min-width:0; padding:0; gap:3px; border:0; border-radius:0;
+  background:transparent; box-shadow:none; color:#f4f6f5; cursor:pointer;
+  transform:translate(-50%,-50%); touch-action:none; transition:transform .16s ease,filter .16s ease;
+}
+.led-marker-dot { display:block; width:15px; height:15px; border:2px solid rgba(255,255,255,.92); border-radius:50%; background:var(--led-color,#d7c59a); box-shadow:0 0 0 4px rgba(8,15,22,.78); }
+.led-marker-area { display:block; max-width:118px; overflow:hidden; padding:3px 6px; border:1px solid rgba(219,229,235,.2); border-radius:5px; background:rgba(5,11,17,.82); color:#f3f5f4; font-size:7px; font-weight:700; letter-spacing:.55px; line-height:1.2; text-align:center; text-overflow:ellipsis; white-space:nowrap; box-shadow:0 3px 9px rgba(0,0,0,.3); }
+.led-marker-index { display:block; color:#c7b78f; font-size:6px; font-weight:600; letter-spacing:.7px; line-height:1; }
+.led-map-marker.selected,.led-map-marker.dragging { z-index:9; transform:translate(-50%,-50%) scale(1.1); filter:brightness(1.18); }
+.led-map-marker.selected .led-marker-dot { outline:2px solid rgba(220,199,151,.72); outline-offset:4px; }
+.led-zone-marker { z-index:6; }
+.led-zone-marker .led-marker-area { max-width:96px; font-size:6px; }
+.led-zone-marker .led-marker-dot { width:12px; height:12px; }
+.led-zone-marker .led-marker-index { color:rgba(230,219,190,.85); font-size:5px; }
+.led-zone-marker:hover,.led-map-marker:hover { filter:brightness(1.25); }
+.led-zone-marker.is-muted .led-marker-dot { opacity:.42; }
+.led-zone-preview .ambient-zone-preview-caption { z-index:7; }
+.led-map-stage>.led-schematic { border-radius:inherit; }
+.led-map-stage .led-map-markers { position:absolute; inset:0; z-index:6; }
+.led-map-stage .led-map-marker { touch-action:none; }
+.led-map-stage-label { pointer-events:none; }
+
+.led-map-list-row { grid-template-columns:minmax(0,1fr) auto; }
+.led-map-select { min-height:49px; }
+.led-map-select span { gap:4px; }
+.led-map-select b { color:#f3f5f3; font-size:9px; font-weight:600; letter-spacing:.4px; }
+.led-map-select small { font-size:7px; }
+.led-editor-physical { display:flex; align-items:center; gap:9px; padding:9px 10px; margin-bottom:10px; border:1px solid rgba(222,204,163,.24); border-radius:8px; background:rgba(221,201,154,.055); }
+.led-editor-physical-dot { width:12px; height:12px; flex:0 0 12px; border:2px solid rgba(255,255,255,.8); border-radius:50%; background:var(--led-color); }
+.led-editor-physical>div { display:flex; flex-direction:column; gap:3px; flex:1; }
+.led-editor-physical b { color:#eee9dc; font-size:9px; }
+.led-editor-physical small { color:#98a7b1; font-size:7px; }
+.led-editor-physical-badge { color:#dbc89a; font-size:7px; letter-spacing:.7px; }
+.led-tester-head b { font-size:13px; }
+.led-test-card { min-height:105px; }
+.led-test-card b { font-size:9px; }
+.led-test-index { padding:4px 7px; border-radius:5px; background:rgba(213,193,146,.11); }
+.led-test-card small { font-size:7px; line-height:1.35; }
+
+/* Sequência visual de conexão no app; a animação física é feita pelo Voyage Core 0.5.5. */
+.voyage-connection-sweep .ble-status i,.voyage-connection-sweep .home-hero-live i { animation:voyage-connect-pulse .55s ease-in-out 3; }
+.ambient-live-led.connection-flash:before { animation:voyage-connection-led .42s ease-in-out 2 var(--connection-delay,0ms); }
+@keyframes voyage-connect-pulse { 0%,100% { opacity:.55; box-shadow:0 0 5px #73d6a2; } 50% { opacity:1; box-shadow:0 0 17px 6px #73d6a2; } }
+@keyframes voyage-connection-led { 0%,100% { opacity:.2; filter:brightness(.7); } 50% { opacity:1; filter:brightness(1.8); } }
+
+@media (max-width:760px) {
+  .home-welcome-wrap { top:26%; left:20px; max-width:80%; }
+  .home-hero-spacer { min-height:145px; }
+  .home-feature-card { min-height:125px; }
+  .led-zone-preview { min-height:265px; }
+  .led-schematic-svg { max-width:66%; }
+  .led-map-stage { height:390px; min-height:360px; }
+  .led-map-stage .led-schematic-svg { max-width:68%; }
+  .led-marker-area { max-width:84px; font-size:6px; }
+  .led-zone-marker .led-marker-area { max-width:72px; font-size:5px; }
+  .led-test-card { min-height:90px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .voyage-connection-sweep .ble-status i,.voyage-connection-sweep .home-hero-live i,.ambient-live-led.connection-flash:before { animation:none!important; }
+}
+
+/* === Mapa de LEDs 0.4.0: diagrama técnico, sem fotografia do veículo === */
+.led-schematic {
+  position:absolute; inset:0; display:block; overflow:hidden; isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(216,196,150,.09),transparent 38%),
+    linear-gradient(145deg,#111c25 0%,#0b121a 55%,#080e14 100%);
+}
+.led-schematic:before {
+  content:""; position:absolute; inset:5% 9%; border:1px solid rgba(210,222,229,.13);
+  border-radius:22px; background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(0,0,0,.10));
+  box-shadow:inset 0 0 34px rgba(0,0,0,.22),0 12px 28px rgba(0,0,0,.18); pointer-events:none;
+}
+.led-map-direction { position:absolute; z-index:2; left:0; right:0; display:flex; align-items:center; justify-content:center; gap:10px; color:rgba(226,218,198,.78); font-size:8px; font-weight:700; letter-spacing:2px; pointer-events:none; }
+.led-map-direction i { width:clamp(18px,4vw,42px); height:1px; background:linear-gradient(90deg,transparent,rgba(218,198,151,.58)); }
+.led-map-direction i:last-child { transform:scaleX(-1); }
+.led-map-direction-front { top:13px; }
+.led-map-direction-rear { bottom:13px; }
+.led-map-canvas { position:absolute; z-index:1; inset:10% 16% 10%; display:grid; grid-template-rows:1.05fr .82fr 1.05fr .38fr; gap:7px; }
+.led-map-axis-label { position:absolute; top:3%; color:rgba(203,215,222,.45); font-size:7px; font-weight:700; letter-spacing:1.2px; }
+.led-map-axis-left { left:0; transform:translateX(-8%); }
+.led-map-axis-right { right:0; transform:translateX(8%); }
+.led-map-zone { position:relative; display:flex; align-items:center; justify-content:center; border:1px solid rgba(205,218,225,.14); border-radius:12px; background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(0,0,0,.13)); }
+.led-map-zone-caption { position:absolute; left:9px; top:7px; color:rgba(197,211,219,.55); font-size:6px; font-weight:700; letter-spacing:1px; pointer-events:none; }
+.led-map-zone-front { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:16px 13px 8px; }
+.led-map-seat { position:relative; display:block; justify-self:center; width:clamp(28px,5vw,60px); height:clamp(35px,6vw,74px); border:1px solid rgba(213,225,231,.28); border-radius:14px 14px 9px 9px; background:linear-gradient(145deg,rgba(110,130,142,.20),rgba(25,39,49,.55)); box-shadow:inset 0 0 0 4px rgba(255,255,255,.018); }
+.led-map-seat:after { content:""; position:absolute; left:17%; right:17%; top:12%; height:24%; border:1px solid rgba(211,223,229,.18); border-radius:7px; }
+.led-map-zone-center { min-height:0; display:flex; align-items:center; justify-content:center; }
+.led-map-console { width:12%; min-width:30px; height:54%; border:1px solid rgba(220,205,166,.31); border-radius:8px; background:linear-gradient(180deg,rgba(203,184,139,.12),rgba(255,255,255,.025)); }
+.led-map-zone-rear { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:16px 13px 8px; }
+.led-map-zone-trunk { background:linear-gradient(90deg,rgba(218,198,151,.035),rgba(218,198,151,.09),rgba(218,198,151,.035)); }
+.led-map-centerline { position:absolute; top:5%; bottom:5%; left:50%; width:1px; background:repeating-linear-gradient(180deg,rgba(215,225,231,.15) 0 5px,transparent 5px 10px); pointer-events:none; }
+.led-map-help { position:absolute; z-index:2; left:0; right:0; bottom:35px; text-align:center; color:rgba(185,199,207,.42); font-size:6px; letter-spacing:1.2px; pointer-events:none; }
+.led-schematic-markers { position:absolute; z-index:5; inset:0; pointer-events:none; }
+.led-map-marker,.led-zone-marker { pointer-events:auto; }
+.led-marker-area { max-width:clamp(86px,15vw,150px); padding:4px 7px; white-space:normal; overflow:visible; text-overflow:clip; line-height:1.25; font-size:clamp(6px,.58vw,8px); }
+.led-marker-index { padding:2px 5px; border-radius:4px; background:rgba(6,12,18,.72); color:#e1d0a8; font-size:6px; letter-spacing:.45px; }
+.led-map-marker .led-marker-dot { width:15px; height:15px; box-shadow:0 0 0 4px rgba(5,11,17,.88),0 0 13px color-mix(in srgb,var(--led-color) 40%,transparent); }
+.led-zone-marker .led-marker-area { max-width:clamp(82px,13vw,126px); }
+.led-zone-marker .led-marker-index { color:#e3d2ae; }
+.led-map-marker.selected .led-marker-area,.led-zone-marker:focus-visible .led-marker-area { border-color:rgba(220,198,148,.65); }
+
+/* A prévia de ambiente representa a ordem da fita; o mapa técnico representa posições reais. */
+#ambientCabinLedMarkers { position:absolute; z-index:4; left:7%; right:7%; bottom:11%; height:35px; pointer-events:none; }
+#ambientCabinLedMarkers .ambient-live-led { position:absolute; top:50%; width:25px; height:25px; min-width:25px; padding:0; pointer-events:auto; transform:translate(-50%,-50%); border:1px solid rgba(255,255,255,.55); border-radius:50%; background:rgba(4,9,15,.62); box-shadow:0 4px 12px rgba(0,0,0,.28); }
+#ambientCabinLedMarkers .ambient-live-led:before { left:50%; right:auto; top:50%; width:9px; height:9px; transform:translate(-50%,-50%); border-radius:50%; }
+#ambientCabinLedMarkers .ambient-live-led-label { display:block; position:absolute; inset:0; z-index:2; color:#fff; font-size:8px; font-weight:800; line-height:23px; text-align:center; pointer-events:none; text-shadow:0 1px 3px #000; }
+#ambientCabinLedMarkers .ambient-live-led-index { position:absolute; top:27px; left:50%; transform:translateX(-50%); color:#fff; font-size:6px; white-space:nowrap; text-shadow:0 1px 3px #000; pointer-events:none; }
+#ambientCabinLedMarkers .ambient-live-led.is-muted:before { opacity:.16; }
+#ambientCabinLedMarkers .ambient-live-led.connection-flash:before { animation:voyage-connection-led .42s ease-in-out 2 var(--connection-delay,0ms); }
+
+/* Testador com cartões independentes e botão real; sem botão dentro de outro botão. */
+.led-test-card { display:flex; flex-direction:column; align-items:flex-start; gap:7px; min-width:0; padding:11px 10px; border:1px solid rgba(255,255,255,.12); border-radius:10px; background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(0,0,0,.20)); text-align:left; cursor:pointer; }
+.led-test-card.selected { border-color:rgba(220,198,148,.76); background:linear-gradient(145deg,rgba(220,198,148,.12),rgba(0,0,0,.2)); }
+.led-test-card b { min-height:26px; color:#f2f4f3; font-size:8px; font-weight:600; line-height:1.35; }
+.led-test-card small { min-height:20px; color:#9eacb5; font-size:7px; line-height:1.35; }
+.led-test-action { width:100%; margin-top:auto; padding:7px 5px; border:1px solid rgba(218,198,151,.34); border-radius:6px; background:rgba(218,198,151,.075); color:#e6d3a9; font-size:7px; font-weight:700; letter-spacing:.7px; cursor:pointer; }
+.led-test-action:disabled { opacity:.32; cursor:not-allowed; }
+
+/* Home: hierarquia de leitura mais clara e status do controlador integrado. */
+.home-hero-brand small { color:rgba(225,232,235,.68); }
+.home-hero-weather span { color:rgba(225,232,235,.6); }
+.home-feature-card { min-height:172px; }
+.home-feature-card:after { background:linear-gradient(120deg,rgba(3,8,14,.72),rgba(3,8,14,.18) 50%,rgba(3,8,14,.78)); }
+.home-feature-card .feature-card-copy b { max-width:95%; line-height:1.15; }
+.home-feature-card .feature-card-status { margin-top:auto; }
+.home-hero-live { min-width:180px; }
+.home-hero-live small { letter-spacing:1.1px; }
+.voyage-connection-sweep .home-feature-lighting { border-color:rgba(220,198,148,.9); box-shadow:0 0 0 1px rgba(220,198,148,.14),0 0 26px rgba(220,198,148,.20); }
+
+@media(max-width:760px) {
+  .led-map-canvas { inset:11% 11% 11%; gap:5px; }
+  .led-map-zone { border-radius:9px; }
+  .led-map-zone-caption { font-size:5px; left:6px; top:5px; }
+  .led-map-axis-label { font-size:5px; }
+  .led-map-direction { font-size:6px; letter-spacing:1px; }
+  .led-map-help { font-size:5px; bottom:31px; }
+  .led-marker-area { max-width:80px; font-size:6px; padding:3px 5px; }
+  .led-marker-index { font-size:5px; }
+  .led-zone-marker .led-marker-area { max-width:76px; }
+  #ambientCabinLedMarkers { left:5%; right:5%; bottom:12%; }
+  #ambientCabinLedMarkers .ambient-live-led { width:22px; height:22px; min-width:22px; }
+  #ambientCabinLedMarkers .ambient-live-led-label { font-size:7px; line-height:20px; }
+  .led-tester-list { grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+  .led-test-card { padding:7px 5px; gap:5px; }
+  .led-test-action { font-size:6px; padding:6px 2px; }
+}
+
+/* === Refinamento proprietário 0.4.0: mapa de pontos, sem fotografia de carro === */
+.led-schematic {
+  position:absolute; inset:0; isolation:isolate; overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(183,197,205,.07),transparent 58%),
+    linear-gradient(145deg,#111a22 0%,#0b1219 58%,#080e14 100%);
+}
+.led-schematic:before {
+  content:""; position:absolute; inset:8% 9%; border:1px solid rgba(220,231,237,.11);
+  border-radius:18px; background:linear-gradient(180deg,rgba(255,255,255,.018),rgba(0,0,0,.12));
+  box-shadow:inset 0 0 35px rgba(0,0,0,.2); pointer-events:none;
+}
+.led-map-direction { left:0; right:0; display:flex; align-items:center; justify-content:center; color:rgba(221,210,185,.82); font-size:8px; font-weight:700; letter-spacing:2.2px; }
+.led-map-direction-front { top:12px; }
+.led-map-direction-rear { bottom:12px; color:rgba(176,191,201,.58); }
+.led-map-direction:before,.led-map-direction:after { content:""; width:28px; height:1px; margin:0 10px; background:linear-gradient(90deg,transparent,rgba(215,194,151,.58)); }
+.led-map-direction-rear:before,.led-map-direction-rear:after { background:linear-gradient(90deg,transparent,rgba(176,191,201,.35)); }
+.led-map-canvas {
+  position:absolute; z-index:1; inset:10% 11% 10%; display:grid;
+  grid-template-rows:1.1fr .62fr 1.18fr .5fr; gap:7px; pointer-events:none;
+}
+.led-map-region {
+  position:relative; display:flex; align-items:center; justify-content:center; min-height:0;
+  border:1px solid rgba(207,220,227,.14); border-radius:10px;
+  background:linear-gradient(135deg,rgba(255,255,255,.032),rgba(0,0,0,.10));
+}
+.led-map-region-title { position:absolute; top:6px; left:10px; color:rgba(188,204,213,.54); font-size:6px; font-weight:700; letter-spacing:1.35px; }
+.led-map-region-labels { display:grid; width:100%; grid-template-columns:1fr .72fr 1fr; align-items:center; gap:4px; padding:17px 13px 5px; color:rgba(204,216,222,.4); font-size:7px; font-weight:700; letter-spacing:.65px; text-align:center; }
+.led-map-region-labels span:nth-child(2) { color:rgba(218,198,151,.72); }
+.led-map-region-name { padding:8px 18px; border:1px solid rgba(218,198,151,.19); border-radius:7px; color:rgba(230,218,190,.58); font-size:7px; font-weight:700; letter-spacing:1.2px; }
+.led-map-region-rear .led-map-region-labels { grid-template-columns:1fr 1fr; }
+.led-map-region-rear .led-map-region-labels span { padding:10px 4px; border:1px solid rgba(207,220,227,.09); border-radius:7px; }
+.led-map-region-trunk { background:linear-gradient(90deg,rgba(218,198,151,.018),rgba(218,198,151,.07),rgba(218,198,151,.018)); }
+.led-map-region-trunk .led-map-region-title { position:static; color:rgba(218,198,151,.68); letter-spacing:1.8px; }
+.led-map-centerline,.led-map-seat,.led-map-console { display:none !important; }
+.led-map-help { bottom:29px; color:rgba(178,193,202,.45); font-size:6px; letter-spacing:1.1px; }
+.led-schematic-markers { z-index:5; pointer-events:none; }
+.led-map-marker,.led-zone-marker { pointer-events:auto; }
+.led-map-marker,.led-zone-marker {
+  gap:4px; min-width:0; max-width:clamp(92px,16vw,148px);
+  transform:translate(-50%,-50%); align-items:center;
+}
+.led-marker-dot {
+  width:13px; height:13px; flex:0 0 13px; border:2px solid #f4f6f5;
+  background:var(--led-color,#d7c59a); box-shadow:0 0 0 3px rgba(7,13,19,.9),0 0 12px color-mix(in srgb,var(--led-color) 25%,transparent);
+}
+.led-marker-area {
+  max-width:clamp(82px,13vw,130px); padding:3px 6px; white-space:normal; overflow-wrap:anywhere;
+  border-color:rgba(216,226,232,.17); background:rgba(5,10,16,.9); color:#f5f5f1;
+  font-size:clamp(6px,.52vw,8px); letter-spacing:.5px; line-height:1.18; text-transform:uppercase;
+}
+.led-marker-index { padding:2px 5px; border:1px solid rgba(218,198,151,.22); border-radius:4px; background:rgba(8,14,20,.92); color:#ddc99a; font-size:6px; font-weight:800; letter-spacing:.7px; }
+.led-map-marker.selected .led-marker-area,.led-zone-marker:focus-visible .led-marker-area { border-color:rgba(220,198,148,.65); color:#f4dfb4; }
+.led-zone-marker .led-marker-dot { width:11px; height:11px; flex-basis:11px; }
+.led-zone-marker .led-marker-area { max-width:105px; font-size:6px; }
+.led-zone-marker .led-marker-index { font-size:6px; }
+.led-map-stage .led-map-marker { touch-action:none; }
+.led-zone-preview .led-schematic:before { inset:6% 12%; }
+.led-zone-preview .led-map-canvas { inset:9% 13%; gap:5px; }
+.led-zone-preview .led-map-region { border-radius:8px; }
+.led-zone-preview .led-map-region-title { font-size:5px; }
+.led-zone-preview .led-map-region-labels { font-size:6px; }
+.led-zone-preview .led-map-direction { font-size:6px; }
+.led-zone-preview .led-map-help { display:none; }
+.led-editor-head>div { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.led-editor-head>div small { color:rgba(199,212,220,.62); font-size:8px; }
+.led-editor-zone { max-width:115px; white-space:normal; text-align:right; }
+.led-editor-note { line-height:1.55; }
+.led-map-list-row .led-map-select b { text-transform:uppercase; }
+
+/* Home: cada cartão tem imagem coerente com sua função, mantendo a cena principal. */
+.home-feature-lighting:before { background-image:url('./land-rover-cabin.webp'); background-position:50% 48%; }
+.home-feature-camera:before { background-image:url('./land-rover-hero.webp'); background-position:74% 45%; }
+.home-feature-vehicle:before { background-image:url('./land-rover-hero.webp'); background-position:48% 56%; filter:brightness(.78) saturate(.72); }
+.home-feature-scenes:before { background-image:url('./scenes/flora.webp'); background-position:center 48%; }
+.home-feature-card { min-height:160px; border-radius:14px; }
+.home-feature-card:after { background:linear-gradient(110deg,rgba(3,8,14,.82),rgba(3,8,14,.34) 52%,rgba(3,8,14,.78)); }
+.home-feature-card .feature-card-copy b { text-wrap:balance; }
+.home-feature-card .feature-card-status { color:rgba(236,239,237,.85); }
+.home-welcome-wrap { top:29%; max-width:min(48%,620px); }
+.home-greeting { letter-spacing:.15px; }
+.home-welcome-rule { width:72px; margin-bottom:13px; }
+.home-hero-footer { border-top:1px solid rgba(255,255,255,.12); margin-top:14px; }
+.home-hero-live { min-width:200px; }
+.home-hero-live small { text-transform:uppercase; }
+.voyage-connection-sweep .home-hero-live { color:#e8ddb9; }
+.voyage-connection-sweep .home-hero-live i { box-shadow:0 0 0 5px rgba(110,215,161,.12),0 0 18px #6ed7a1; }
+.voyage-connection-sweep .ambient-live-led { animation:voyage-connection-card .42s ease-in-out 2 var(--connection-delay,0ms); }
+@keyframes voyage-connection-card { 0%,100% { filter:brightness(.85); transform:translate(-50%,-50%) scale(1); } 50% { filter:brightness(1.8); transform:translate(-50%,-50%) scale(1.12); } }
+@media (max-width:760px) {
+  .led-map-canvas { inset:11% 7% 11%; grid-template-rows:1.08fr .6fr 1.18fr .5fr; gap:5px; }
+  .led-map-region { border-radius:7px; }
+  .led-map-region-title { top:4px; left:6px; font-size:5px; }
+  .led-map-region-labels { padding:14px 5px 4px; font-size:5px; letter-spacing:.2px; }
+  .led-map-region-name { padding:5px 10px; font-size:6px; }
+  .led-map-direction { font-size:5px; letter-spacing:1.2px; }
+  .led-map-help { font-size:5px; bottom:25px; letter-spacing:.5px; }
+  .led-map-marker,.led-zone-marker { max-width:82px; gap:3px; }
+  .led-marker-area { max-width:76px; padding:2px 4px; font-size:5px; }
+  .led-marker-index { padding:2px 4px; font-size:5px; }
+  .home-welcome-wrap { top:23%; left:17px; max-width:83%; }
+  .home-hero-spacer { min-height:145px; }
+  .home-feature-card { min-height:118px; padding:12px 11px 10px; }
+  .home-feature-card .feature-card-copy b { font-size:13px; }
+  .home-feature-card .feature-card-copy em { font-size:6px; }
+  .home-hero-footer { margin-top:9px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .voyage-connection-sweep .ambient-live-led,.voyage-connection-sweep .home-hero-live i { animation:none!important; }
+}
+/* Um único ponto visual por pixel: elimina o pseudo-elemento legado duplicado. */
+.led-map-marker:before,.led-zone-marker:before { content:none !important; display:none !important; }
+.led-map-marker .led-marker-dot,.led-zone-marker .led-marker-dot { display:block; width:14px; height:14px; border:2px solid rgba(255,255,255,.94); border-radius:50%; background:var(--led-color,#d7c59a); box-shadow:0 0 0 3px rgba(5,11,18,.9),0 0 11px color-mix(in srgb,var(--led-color) 28%,transparent); }
+.led-zone-marker .led-marker-dot { width:12px; height:12px; }
+.led-map-marker .led-marker-area,.led-zone-marker .led-marker-area { display:block; }
+.led-zone-preview .led-zone-marker.is-muted .led-marker-dot { opacity:.56; }
+.led-map-marker.selected .led-marker-dot { outline:2px solid rgba(220,199,151,.68); outline-offset:4px; }
+
+/* === Ajuste fino 0.4.0: diagrama técnico sem fotografia e pontos legíveis === */
+.led-schematic {
+  background:
+    radial-gradient(ellipse at 50% 45%,rgba(219,198,151,.065),transparent 55%),
+    linear-gradient(180deg,#111a22 0%,#0a1118 100%);
+}
+.led-schematic:before {
+  inset:7% 12%;
+  border:1px solid rgba(219,228,233,.16);
+  border-radius:22px;
+  background:linear-gradient(180deg,rgba(255,255,255,.018),rgba(3,8,13,.18));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.018),0 18px 34px rgba(0,0,0,.18);
+}
+.led-map-canvas { inset:10% 12% 10%; grid-template-rows:1.1fr .56fr 1.1fr .42fr; gap:6px; }
+.led-map-region {
+  border:1px solid rgba(204,218,226,.12);
+  border-radius:9px;
+  background:linear-gradient(140deg,rgba(255,255,255,.025),rgba(0,0,0,.12));
+}
+.led-map-region-front { background:linear-gradient(90deg,rgba(91,150,174,.055),rgba(255,255,255,.018) 48%,rgba(91,150,174,.055)); }
+.led-map-region-center { border-style:dashed; background:rgba(255,255,255,.012); }
+.led-map-region-rear { background:linear-gradient(90deg,rgba(91,150,174,.045),rgba(255,255,255,.016) 50%,rgba(91,150,174,.045)); }
+.led-map-region-trunk { min-height:28px; background:linear-gradient(90deg,transparent,rgba(219,198,151,.065),transparent); }
+.led-map-region-title { color:rgba(204,216,222,.56); font-size:7px; letter-spacing:1.3px; }
+.led-map-region-labels { color:rgba(220,229,233,.62); font-size:8px; letter-spacing:.8px; }
+.led-map-region-labels span:nth-child(2) { color:#decda7; }
+.led-map-region-name { color:#e4d6b8; font-size:8px; letter-spacing:1.5px; border-color:rgba(220,198,148,.25); }
+.led-map-direction { font-size:8px; letter-spacing:2px; }
+.led-map-help { bottom:24px; color:rgba(187,200,207,.56); font-size:7px; letter-spacing:.9px; }
+.led-map-marker,.led-zone-marker { max-width:150px; gap:3px; }
+.led-marker-dot { width:15px; height:15px; flex-basis:15px; border:2px solid rgba(255,255,255,.96); box-shadow:0 0 0 3px rgba(4,9,14,.92),0 0 13px color-mix(in srgb,var(--led-color) 38%,transparent); }
+.led-marker-area { max-width:136px; padding:4px 7px; color:#f6f6f1; background:rgba(4,9,15,.94); border-color:rgba(219,228,233,.23); font-size:7px; letter-spacing:.55px; }
+.led-marker-index { padding:3px 6px; color:#e6d4aa; background:rgba(5,11,17,.96); border:1px solid rgba(220,198,148,.32); border-radius:5px; font-size:7px; font-weight:800; letter-spacing:.7px; }
+.led-map-marker.selected .led-marker-area { border-color:rgba(232,210,162,.78); }
+.led-map-marker.selected .led-marker-dot { box-shadow:0 0 0 4px rgba(5,11,17,.95),0 0 18px color-mix(in srgb,var(--led-color) 58%,transparent); }
+
+/* Prévia da cabine: os pontos seguem a área lógica configurada, não uma fila decorativa. */
+#ambientCabinLedMarkers { position:absolute; z-index:4; inset:0; height:auto; left:0; right:0; bottom:0; pointer-events:none; }
+#ambientCabinLedMarkers .ambient-live-led {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  width:auto; height:auto; min-width:0; min-height:0; padding:4px 5px;
+  border:1px solid rgba(255,255,255,.32); border-radius:8px;
+  background:rgba(4,9,15,.54); box-shadow:0 4px 12px rgba(0,0,0,.2);
+  pointer-events:auto; transform:translate(-50%,-50%);
+}
+#ambientCabinLedMarkers .ambient-live-led:before { position:static; display:block; width:10px; height:10px; border-radius:50%; transform:none; filter:none; box-shadow:0 0 8px 2px var(--led-color),0 0 15px color-mix(in srgb,var(--led-color) 55%,transparent); }
+#ambientCabinLedMarkers .ambient-live-led-strip:before { width:24px; height:4px; border-radius:99px; }
+#ambientCabinLedMarkers .ambient-live-led-area:before { width:18px; height:11px; border-radius:4px; }
+#ambientCabinLedMarkers .ambient-live-led-label { position:static; inset:auto; color:#fff; font-size:6px; font-weight:800; line-height:1.1; white-space:nowrap; text-shadow:0 1px 3px #000; }
+#ambientCabinLedMarkers .ambient-live-led-index { position:static; left:auto; top:auto; transform:none; color:#e6d4aa; font-size:6px; line-height:1; letter-spacing:.5px; }
+#ambientCabinLedMarkers .ambient-live-led.is-muted { opacity:.18; }
+#ambientCabinLedMarkers .ambient-live-led.connection-flash:before { animation:voyage-connection-led .42s ease-in-out 2 var(--connection-delay,0ms); }
+
+/* Editor: número físico e área lógica ficam sempre separados e explícitos. */
+.led-map-list-row { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+.led-map-select b { display:block; color:#f6f5ef; font-size:9px; letter-spacing:.4px; }
+.led-map-select small { color:rgba(206,218,225,.68); font-size:7px; }
+.led-map-test-small { min-width:58px; padding:7px 8px; border:1px solid rgba(220,198,148,.24); border-radius:6px; background:rgba(220,198,148,.07); color:#e5d3aa; font-size:7px; font-weight:800; letter-spacing:.7px; }
+.led-map-test-small:disabled { opacity:.35; cursor:not-allowed; }
+.led-editor-head { align-items:center; }
+.led-editor-zone { min-width:68px; padding:7px 9px; border:1px solid rgba(220,198,148,.38); border-radius:7px; color:#e9d7ac; background:rgba(220,198,148,.075); font-weight:800; }
+.led-editor-note { padding:9px 11px; border-left:2px solid rgba(220,198,148,.55); background:rgba(220,198,148,.045); color:rgba(212,222,226,.75); }
+.led-test-card { cursor:pointer; transition:border-color .18s,background .18s,transform .18s; }
+.led-test-card.selected { transform:translateY(-2px); }
+.led-test-index { color:#e4d2aa; font-size:7px; font-weight:800; letter-spacing:.8px; }
+
+/* Home: hero mais limpo, cartões com hierarquia e navegação mais clara. */
+.home-hero { background-position:62% 48%; }
+.home-hero:before {
+  background:
+    linear-gradient(90deg,rgba(3,8,14,.88) 0%,rgba(3,8,14,.56) 35%,rgba(3,8,14,.1) 74%,rgba(3,8,14,.24) 100%),
+    linear-gradient(0deg,rgba(3,8,14,.97) 0%,rgba(3,8,14,.3) 40%,rgba(3,8,14,.08) 74%);
+}
+.home-welcome-wrap { top:27%; left:clamp(32px,5.4vw,86px); max-width:min(46%,590px); }
+.home-welcome-rule { width:78px; height:2px; margin-bottom:15px; }
+.home-greeting { font-size:clamp(34px,4.1vw,62px); font-weight:300; letter-spacing:-.8px; }
+.home-hero-spacer { min-height:205px; }
+.home-hero-cards { gap:12px; }
+.home-feature-card { min-height:170px; padding:17px 17px 13px; border-radius:14px; }
+.home-feature-card:before { transform:scale(1.015); }
+.home-feature-card:hover:before { transform:scale(1.06); }
+.home-feature-card:after { background:linear-gradient(120deg,rgba(3,8,14,.78),rgba(3,8,14,.24) 52%,rgba(3,8,14,.83)); }
+.home-feature-card .feature-card-copy small { font-size:7px; letter-spacing:1.65px; }
+.home-feature-card .feature-card-copy b { font-size:clamp(14px,1.2vw,18px); line-height:1.16; }
+.home-feature-card .feature-card-copy em { font-size:7px; letter-spacing:.9px; }
+.home-feature-card .feature-card-status { display:flex; align-items:center; gap:7px; margin-top:auto; padding-top:10px; border-top:1px solid rgba(255,255,255,.13); }
+.home-hero-footer { padding-top:14px; border-top:1px solid rgba(255,255,255,.13); }
+.home-hero-page-dots i { transition:width .2s ease,background .2s ease; }
+.home-hero-page-dots i.active { width:18px; border-radius:10px; }
+.home-hero-live { min-width:190px; }
+@media(max-width:760px) {
+  .home-welcome-wrap { top:23%; left:16px; max-width:84%; }
+  .home-hero-spacer { min-height:155px; }
+  .home-feature-card { min-height:120px; padding:11px 10px 9px; }
+  .home-feature-card .feature-card-status { gap:4px; padding-top:6px; }
+  .home-hero-footer { gap:7px; flex-wrap:wrap; }
+  #ambientCabinLedMarkers .ambient-live-led { padding:3px 4px; }
+  #ambientCabinLedMarkers .ambient-live-led-label { font-size:5px; }
+  #ambientCabinLedMarkers .ambient-live-led-index { font-size:5px; }
+  .led-map-help { bottom:22px; font-size:5px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .home-feature-card,.home-feature-card:before,.home-greeting,.home-hero-page-dots i { transition:none!important; }
+}
+
+/* Os pontos do mapa técnico representam posição, não LEDs ligados. Sem halo ou pulsação. */
+.led-map-marker .led-marker-dot,.led-zone-marker .led-marker-dot {
+  background:radial-gradient(circle,var(--led-color,#d7c59a) 0 36%,#111a22 40% 100%);
+  border:1px solid rgba(240,244,246,.92);
+  box-shadow:0 0 0 3px rgba(5,11,17,.92);
+  filter:none;
+}
+.led-map-marker.selected .led-marker-dot { outline:2px solid rgba(220,199,151,.72); outline-offset:3px; box-shadow:0 0 0 3px rgba(5,11,17,.92); }
+.led-map-stage[data-effect],.led-zone-preview[data-effect] { animation:none!important; }

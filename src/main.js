@@ -8,8 +8,7 @@ import { createRelayModuleTemplate, normalizeOutput } from './core/module-regist
 import { createAutomationDraft } from './core/automation-store.js';
 import { saveAsset, listAssets, deleteAsset } from './core/asset-library.js';
 import { exportConfiguration, exportDeveloperPackage } from './core/developer-tools.js';
-import { normalizeLedMap, makeLedTestCommand, makeLedColorCommand, makeLedScanCommand, parseFirmwareInfo, LED_AREAS, getLedArea, getLedAreaLabel } from './core/led-mapping.js';
-import zoneMapNeutralUrl from './themes/land-rover/zone-map-neutral.webp';
+import { normalizeLedMap, makeLedTestCommand, makeLedColorCommand, makeLedScanCommand, parseFirmwareInfo, LED_AREAS, getLedArea, getLedAreaLabel, getLedAreaShortLabel, getLedAreaPosition, getLedScenePreviewPosition } from './core/led-mapping.js';
 
 // A configuração é única e versionada. A migração preserva as preferências da versão anterior.
 let appConfig = loadConfig();
@@ -30,14 +29,14 @@ const PALETTE = [
 ].map(([name, color]) => ({ name, color }));
 
 const MOODS = [
-  { id: 'flora', name: 'FLORA', subtitle: 'Verde natural e sereno', color: '#37D67A', frontColor: '#36D67A', rearColor: '#83F0A9', brightness: 72, effect: 'BREATHE' },
-  { id: 'sport', name: 'SPORT', subtitle: 'Vermelho intenso', color: '#FF0000', frontColor: '#FF0000', rearColor: '#D90018', brightness: 92, effect: 'SOLID' },
-  { id: 'sport-pulse', name: 'SPORT PULSE', subtitle: 'Pulso vermelho suave', color: '#FF1A1A', frontColor: '#FF1A1A', rearColor: '#980018', brightness: 88, effect: 'PULSE' },
-  { id: 'moonlight', name: 'MOONLIGHT', subtitle: 'Azul frio e sofisticado', color: '#91B4D8', frontColor: '#91B4D8', rearColor: '#517CB2', brightness: 68, effect: 'SOLID' },
-  { id: 'ocean', name: 'OCEAN', subtitle: 'Azul oceânico', color: '#00BBD4', frontColor: '#00BBD4', rearColor: '#007F9F', brightness: 74, effect: 'WAVE' },
-  { id: 'aurora', name: 'AURORA', subtitle: 'Ciclo cromático imersivo', color: '#8E5BFF', frontColor: '#8E5BFF', rearColor: '#13C6D8', brightness: 72, effect: 'RAINBOW' },
-  { id: 'sunset', name: 'SUNSET', subtitle: 'Âmbar e pôr do sol', color: '#FF8A42', frontColor: '#FF8A42', rearColor: '#FFC16C', brightness: 70, effect: 'BREATHE' },
-  { id: 'relax', name: 'RELAX', subtitle: 'Branco quente e conforto', color: '#FFD6A0', frontColor: '#FFD6A0', rearColor: '#F4E4CD', brightness: 54, effect: 'BREATHE' },
+  { id: 'flora', name: 'FLORA', subtitle: 'Verde natural e sereno', color: '#37D67A', frontColor: '#36D67A', rearColor: '#83F0A9', brightness: 68, speed: 12, effect: 'SOLID' },
+  { id: 'sport', name: 'SPORT', subtitle: 'Vermelho intenso', color: '#FF0000', frontColor: '#FF0000', rearColor: '#D90018', brightness: 88, speed: 25, effect: 'SOLID' },
+  { id: 'sport-pulse', name: 'SPORT PULSE', subtitle: 'Pulso vermelho suave', color: '#FF1A1A', frontColor: '#FF1A1A', rearColor: '#980018', brightness: 82, speed: 20, effect: 'PULSE' },
+  { id: 'moonlight', name: 'MOONLIGHT', subtitle: 'Azul frio e sofisticado', color: '#91B4D8', frontColor: '#91B4D8', rearColor: '#517CB2', brightness: 62, speed: 16, effect: 'SOLID' },
+  { id: 'ocean', name: 'OCEAN', subtitle: 'Azul oceânico', color: '#00BBD4', frontColor: '#00BBD4', rearColor: '#007F9F', brightness: 70, speed: 14, effect: 'WAVE' },
+  { id: 'aurora', name: 'AURORA', subtitle: 'Ciclo cromático imersivo', color: '#8E5BFF', frontColor: '#8E5BFF', rearColor: '#13C6D8', brightness: 66, speed: 8, effect: 'RAINBOW' },
+  { id: 'sunset', name: 'SUNSET', subtitle: 'Âmbar e pôr do sol', color: '#FF8A42', frontColor: '#FF8A42', rearColor: '#FFC16C', brightness: 66, speed: 9, effect: 'BREATHE' },
+  { id: 'relax', name: 'RELAX', subtitle: 'Branco quente e conforto', color: '#FFD6A0', frontColor: '#FFD6A0', rearColor: '#F4E4CD', brightness: 48, speed: 7, effect: 'BREATHE' },
 ];
 
 function loadSavedState() {
@@ -74,6 +73,34 @@ let ledTestSequenceAbort = false;
 let ledScanActive = false;
 let ledScanReadyIndex = null;
 
+function ledSchematicMarkup(kind = 'neutral') {
+  const markersId = kind === 'developer' ? 'ledMapMarkers' : 'lightingLedMarkers';
+  return `
+    <div class="led-schematic led-schematic-${kind}" aria-label="Diagrama técnico das posições de iluminação">
+      <div class="led-map-direction led-map-direction-front"><span>FRENTE</span></div>
+      <div class="led-map-canvas" aria-hidden="true">
+        <section class="led-map-region led-map-region-front">
+          <span class="led-map-region-title">ÁREA DIANTEIRA</span>
+          <div class="led-map-region-labels"><span>MOTORISTA</span><span>PAINEL</span><span>PASSAGEIRO</span></div>
+        </section>
+        <section class="led-map-region led-map-region-center">
+          <span class="led-map-region-title">CENTRO DO VEÍCULO</span>
+          <span class="led-map-region-name">CONSOLE CENTRAL</span>
+        </section>
+        <section class="led-map-region led-map-region-rear">
+          <span class="led-map-region-title">ÁREA TRASEIRA</span>
+          <div class="led-map-region-labels"><span>ESQUERDO</span><span>DIREITO</span></div>
+        </section>
+        <section class="led-map-region led-map-region-trunk">
+          <span class="led-map-region-title">PORTA-MALAS</span>
+        </section>
+      </div>
+      <div class="led-map-direction led-map-direction-rear"><span>TRASEIRA</span></div>
+      <div class="led-schematic-markers" id="${markersId}" aria-label="Pontos físicos de LED configurados"></div>
+      <div class="led-map-help">CADA PONTO MOSTRA A ÁREA E O ÍNDICE FÍSICO • ARRASTE PARA AJUSTAR</div>
+    </div>`;
+}
+
 const app = document.querySelector('#app');
 app.innerHTML = `
   <div class="pivi-shell">
@@ -98,8 +125,8 @@ app.innerHTML = `
         <div class="home-hero">
           <div class="home-hero-shade"></div>
           <div class="home-hero-topline">
-            <div class="home-hero-brand"><span class="home-brand-mark">V</span><span><b>VOYAGE AMBIENT</b><small>LAND ROVER DESIGN THEME</small></span></div>
-            <div class="home-hero-weather"><span>EXPERIÊNCIA DE CONDUÇÃO</span><b id="heroGreetingTime">—</b></div>
+            <div class="home-hero-brand"><span class="home-brand-mark">V</span><span><b>VOYAGE AMBIENT</b><small>PIVI-INSPIRED • VOYAGE AMBIENT</small></span></div>
+            <div class="home-hero-weather"><span>HORA DO VEÍCULO</span><b id="heroGreetingTime">—</b></div>
           </div>
           <div class="home-welcome-wrap">
             <div class="home-welcome-rule"></div>
@@ -108,20 +135,20 @@ app.innerHTML = `
           <div class="home-hero-spacer"></div>
           <div class="home-hero-cards home-dashboard" id="home-dashboard">
             <button class="home-feature-card home-feature-lighting" data-go="lighting">
-              <span class="feature-card-icon">✧</span><span class="feature-card-copy"><small>AMBIENTE</small><b>Iluminação</b><em id="homeMood">MOONLIGHT • AZUL NOTURNO</em></span><span class="feature-card-arrow">↗</span>
-              <span class="feature-card-status"><i class="live-dot"></i><b id="homePowerText">SISTEMA LIGADO</b><span id="homeBrightness">80%</span><i class="color-indicator" id="homeColorDot"></i></span><span id="homeGlow" class="feature-card-glow"></span>
+              <span class="feature-card-icon">✧</span><span class="feature-card-copy"><small>VOYAGE LIGHTING</small><b>Iluminação ambiente</b><em id="homeMood">MOONLIGHT • AZUL NOTURNO</em></span><span class="feature-card-arrow">↗</span>
+              <span class="feature-card-status"><i class="live-dot"></i><b id="homePowerText">ILUMINAÇÃO PRONTA</b><span id="homeBrightness">80%</span><i class="color-indicator" id="homeColorDot"></i></span><span id="homeGlow" class="feature-card-glow"></span>
             </button>
             <button class="home-feature-card home-feature-camera" data-go="camera">
-              <span class="feature-card-icon">◉</span><span class="feature-card-copy"><small>DRIVER ASSIST</small><b>Câmera frontal</b><em>VISUALIZAÇÃO DO VEÍCULO</em></span><span class="feature-card-arrow">↗</span>
+              <span class="feature-card-icon">◉</span><span class="feature-card-copy"><small>VISÃO DO VEÍCULO</small><b>Câmera frontal</b><em>ACESSO RÁPIDO À CÂMERA</em></span><span class="feature-card-arrow">↗</span>
             </button>
             <button class="home-feature-card home-feature-vehicle" data-go="vehicle">
-              <span class="feature-card-icon">⌁</span><span class="feature-card-copy"><small>VEÍCULO</small><b>Dados e status</b><em>INFORMAÇÕES DO SISTEMA</em></span><span class="feature-card-arrow">↗</span>
+              <span class="feature-card-icon">⌁</span><span class="feature-card-copy"><small>INFORMAÇÕES</small><b>Veículo</b><em>STATUS E CONFIGURAÇÕES</em></span><span class="feature-card-arrow">↗</span>
             </button>
             <button class="home-feature-card home-feature-scenes" data-go="profiles">
-              <span class="feature-card-icon">◇</span><span class="feature-card-copy"><small>PERSONALIZAÇÃO</small><b>Temas de ambiente</b><em>FLORA · SPORT · OCEAN</em></span><span class="feature-card-arrow">↗</span>
+              <span class="feature-card-icon">◇</span><span class="feature-card-copy"><small>EXPERIÊNCIAS</small><b>Ambientes</b><em>FLORA · SPORT · AURORA</em></span><span class="feature-card-arrow">↗</span>
             </button>
           </div>
-          <div class="home-hero-footer"><span>VOYAGE AMBIENT <i>•</i> LAND ROVER DESIGN</span><span class="home-hero-page-dots"><i class="active"></i><i></i><i></i></span><span class="home-hero-live"><i></i> <span id="homeConnectionLabel">CONTROLADOR PRONTO</span></span></div>
+          <div class="home-hero-footer"><span>VOYAGE AMBIENT <i>•</i> EXPERIÊNCIA DE BORDO</span><span class="home-hero-page-dots"><i class="active"></i><i></i><i></i></span><span class="home-hero-live"><i></i> <span id="homeConnectionLabel">CONTROLADOR PRONTO</span><small id="homeControllerState">VOYAGE CORE • AGUARDANDO CONEXÃO</small></span></div>
         </div>
       </section>
 
@@ -198,8 +225,8 @@ app.innerHTML = `
               </section>
 
               <section class="ambient-tab-panel" id="lighting-panel-zonas" data-light-panel="zonas" hidden>
-                <div class="ambient-panel-heading"><div><span class="eyebrow">PERSONALIZAÇÃO POR ÁREA</span><h2>Zonas de iluminação</h2><p>Atribua cor a cada banco, porta, painel, região dos pés ou porta-malas.</p></div><span class="panel-counter">5 PIXELS • ÁREAS EDITÁVEIS</span></div>
-                <div class="ambient-zone-preview led-zone-preview"><img class="ambient-zone-photo" id="ambientZonePhoto" src="${zoneMapNeutralUrl}" alt="Interior neutro do veículo para posicionar os LEDs"/><div class="ambient-zone-photo-shade"></div><div class="led-zone-markers" id="lightingLedMarkers" aria-label="Posições configuradas dos LEDs"></div><div class="ambient-zone-preview-caption"><span>POSIÇÃO DOS LEDS NO HABITÁCULO</span><small>PONTOS NUMERADOS</small></div></div>
+                <div class="ambient-panel-heading"><div><span class="eyebrow">PERSONALIZAÇÃO POR ÁREA</span><h2>Zonas de iluminação</h2><p>Escolha uma área e defina sua cor. Cada ponto corresponde a um LED físico identificado pelo ESP32.</p></div><span class="panel-counter">5 PIXELS FÍSICOS • ÁREAS EDITÁVEIS</span></div>
+                <div class="ambient-zone-preview led-zone-preview">${ledSchematicMarkup('zones')}<div class="ambient-zone-preview-caption"><span>MAPA TÉCNICO • PONTOS CONFIGURADOS</span><small>SEM FOTO • SEM LUZES SIMULADAS</small></div></div>
                 <div class="ambient-zone-controls">
                   <article class="ambient-zone-control"><div class="ambient-zone-top"><span class="zone-index">01</span><div><b>Dianteira</b><small>Motorista e passageiro</small></div><span class="zone-swatch" id="frontZoneSwatch"></span></div><div class="ambient-zone-input-row"><label for="frontZoneColor">Cor dianteira</label><input id="frontZoneColor" type="color" value="#91B4D8"/><strong id="frontZoneHex">#91B4D8</strong></div></article>
                   <article class="ambient-zone-control"><div class="ambient-zone-top"><span class="zone-index">02</span><div><b>Traseira</b><small>Banco traseiro</small></div><span class="zone-swatch" id="rearZoneSwatch"></span></div><div class="ambient-zone-input-row"><label for="rearZoneColor">Cor traseira</label><input id="rearZoneColor" type="color" value="#91B4D8"/><strong id="rearZoneHex">#91B4D8</strong></div></article>
@@ -209,7 +236,7 @@ app.innerHTML = `
                   <div class="ambient-area-color-grid" id="ledAreaColorGrid"></div>
                 </div>
                 <div class="ambient-zone-footer"><button class="ambient-inline-action" id="syncZoneColors" type="button">⛓ UNIFICAR TODAS AS CORES</button><p id="zoneFirmwareNote">As cores por área ficam salvas no aplicativo. Para aplicar cada cor ao pixel físico, conecte o Voyage Core compatível.</p></div>
-                <div class="lighting-led-summary"><div><b>Mapeamento físico dos LEDs</b><small>Cada ponto é numerado e pode ser reatribuído a uma área no Modo Desenvolvedor.</small></div><button class="ambient-inline-action" type="button" data-go="developer">ABRIR MAPEAMENTO ↗</button></div>
+                <div class="lighting-led-summary"><div><b>Identificação dos LEDs físicos</b><small>O ponto mostra a localização; a etiqueta menor informa o número do pixel na fita.</small></div><button class="ambient-inline-action" type="button" data-go="developer">ABRIR MAPEAMENTO ↗</button></div>
               </section>
 
               <section class="ambient-tab-panel" id="lighting-panel-efeitos" data-light-panel="efeitos" hidden>
@@ -302,16 +329,14 @@ app.innerHTML = `
             <div id="moduleList" class="dev-module-list"></div>
           </article>
           <article class="pivi-panel dev-card dev-wide led-mapping-card">
-            <div class="dev-section-heading"><div><span class="eyebrow">ILUMINAÇÃO • HARDWARE</span><h2>Editor de zonas e mapeamento dos LEDs</h2><p>Associe cada pixel físico a uma posição do carro. Arraste os pontos sobre a imagem para ajustar o local.</p></div><span class="count-label" id="ledFirmwareBadge">FIRMWARE LEGADO</span></div>
+            <div class="dev-section-heading"><div><span class="eyebrow">ILUMINAÇÃO • HARDWARE</span><h2>Editor de zonas e mapeamento dos LEDs</h2><p>Escolha o número físico do pixel, atribua sua localização e posicione o ponto no mapa técnico.</p></div><span class="count-label" id="ledFirmwareBadge">FIRMWARE LEGADO</span></div>
             <div class="led-map-layout">
               <div class="led-map-stage" id="ledMapStage">
-                <img id="ledMapPhoto" src="${zoneMapNeutralUrl}" alt="Interior neutro do veículo para mapear os LEDs" draggable="false"/>
-                <div class="led-map-shade"></div>
-                <div class="led-map-markers" id="ledMapMarkers"></div>
-                <div class="led-map-stage-label"><span>MAPA NEUTRO DO HABITÁCULO • SEM LUZES ACESAS</span><small>ARRASTE OS MARCADORES NUMERADOS</small></div>
+                ${ledSchematicMarkup('developer')}
+                <div class="led-map-stage-label"><span>MAPEAMENTO TÉCNICO • SEM FOTOGRAFIA</span><small>ARRASTE OS PONTOS PELO DIAGRAMA</small></div>
               </div>
               <div class="led-map-side">
-                <div class="led-map-list-head"><b>LEDs reconhecidos</b><small>5 CANAIS FÍSICOS</small></div>
+                <div class="led-map-list-head"><b>LEDs reconhecidos</b><small>5 PIXELS CONECTADOS • GPIO 12</small></div>
                 <div class="led-map-list" id="ledMapList"></div>
                 <div class="led-map-editor" id="ledMapEditor"></div>
               </div>
@@ -430,13 +455,40 @@ function toast(message) {
   toastTimer = setTimeout(() => element.classList.remove('visible'), 3400);
 }
 
+function playConnectionSequence() {
+  const shell = $('.pivi-shell');
+  if (!shell) return;
+  shell.classList.remove('voyage-connection-sweep');
+  // Reflow reinicia a animação sem alterar o estado de iluminação salvo.
+  void shell.offsetWidth;
+  shell.classList.add('voyage-connection-sweep');
+  shell.dataset.connectionSequence = 'active';
+  const homeLabel = $('#homeConnectionLabel');
+  const previousLabel = homeLabel?.textContent || '';
+  if (homeLabel) homeLabel.textContent = 'SEQUÊNCIA DE CONEXÃO';
+  const markers = $$('#ambientCabinLedMarkers .ambient-live-led');
+  markers.forEach((marker, index) => {
+    marker.classList.remove('connection-flash');
+    marker.style.setProperty('--connection-delay', `${index * 160}ms`);
+    void marker.offsetWidth;
+    marker.classList.add('connection-flash');
+  });
+  window.setTimeout(() => {
+    shell.classList.remove('voyage-connection-sweep');
+    delete shell.dataset.connectionSequence;
+    if (homeLabel) homeLabel.textContent = state.connected ? 'VOYAGE CORE CONECTADO' : previousLabel;
+    markers.forEach((marker) => marker.classList.remove('connection-flash'));
+  }, 1900);
+}
+
 bleClient = new VoyageBleClient({
   onConnectionChange: (connected) => {
     state.connected = connected;
+    if (connected) playConnectionSequence();
     if (!connected) { state.firmwareFeatures = []; state.firmwareVersion = 'Não identificado'; ledTestSequenceAbort = false; ledScanActive = false; ledScanReadyIndex = null; if ($('#ledScanWizard')) $('#ledScanWizard').hidden = true; }
     render();
     updateLedFirmwareStatus();
-    if (!connected) toast('ESP32 desconectado.');
+    if (!connected) toast('Voyage Core desconectado.');
   },
   onMessage: async (message) => {
     const firmwareInfo = parseFirmwareInfo(message);
@@ -533,7 +585,8 @@ function render() {
   document.documentElement.style.setProperty('--rear-zone', state.zones.rear);
   if ($('#homeMood')) $('#homeMood').textContent = `${state.profile} • ${colorName(color).toUpperCase()}`;
   if ($('#heroGreetingTime')) $('#heroGreetingTime').textContent = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
-  if ($('#homeConnectionLabel')) $('#homeConnectionLabel').textContent = state.connected ? 'CONTROLADOR CONECTADO' : 'CONTROLADOR PRONTO';
+  if ($('#homeConnectionLabel')) $('#homeConnectionLabel').textContent = state.connected ? 'VOYAGE CORE CONECTADO' : 'CONTROLADOR PRONTO';
+  if ($('#homeControllerState')) $('#homeControllerState').textContent = state.connected ? `VOYAGE CORE • ${state.firmwareVersion}` : 'VOYAGE CORE • AGUARDANDO CONEXÃO';
   if ($('#frontZoneColor')) $('#frontZoneColor').value = state.zones.front;
   if ($('#rearZoneColor')) $('#rearZoneColor').value = state.zones.rear;
   if ($('#frontZoneHex')) $('#frontZoneHex').textContent = state.zones.front.toUpperCase();
@@ -549,7 +602,7 @@ function render() {
   if ($('#effectSupportNote')) $('#effectSupportNote').textContent = state.firmwareFeatures.includes('EFFECTS') ? `Voyage Core ${state.firmwareVersion}: oito modos de iluminação reconhecidos.` : 'Os efeitos avançados serão habilitados quando o controlador anunciar suporte a EFFECTS. A prévia visual funciona enquanto isso.';
   if ($('#ledAreaColorGrid') && document.activeElement?.dataset?.areaColor === undefined) renderLedAreaControls();
   if ($('#homeBrightness')) $('#homeBrightness').textContent = `${state.brightness}%`;
-  if ($('#homePowerText')) $('#homePowerText').textContent = state.powered ? 'SISTEMA LIGADO' : 'SISTEMA DESLIGADO';
+  if ($('#homePowerText')) $('#homePowerText').textContent = state.powered ? 'ILUMINAÇÃO PRONTA' : 'SISTEMA DESLIGADO';
   if ($('#homeColorDot')) $('#homeColorDot').style.background = color;
   if ($('#homeGlow')) $('#homeGlow').style.background = `radial-gradient(ellipse, ${color}88 0%, ${color}00 70%)`;
   $('#brightness').value = String(state.brightness);
@@ -696,6 +749,7 @@ function applyMood(moodId) {
   state.profile = mood.name;
   state.sceneId = mood.id;
   state.brightness = mood.brightness;
+  state.speed = mood.speed ?? 18;
   state.effect = mood.effect;
   state.zones = { ...state.zones, front: mood.frontColor || mood.color, rear: mood.rearColor || mood.color, linked: false };
   state.areaColors = Object.fromEntries(LED_AREAS.map((area) => [area.id, area.group === 'front' ? (mood.frontColor || mood.color) : area.group === 'rear' ? (mood.rearColor || mood.color) : mood.color]));
@@ -815,9 +869,9 @@ function renderLedLightingMarkers() {
   const container = $('#lightingLedMarkers');
   if (container) {
     container.innerHTML = leds.map((led) => {
-      const opacity = state.powered ? (led.opacity / 100) * (state.brightness / 100) : 0.035;
+      const opacity = state.powered ? (led.opacity / 100) * (state.brightness / 100) : 0.16;
       return `
-        <button class="led-zone-marker led-zone-marker-${led.type} ${state.powered ? 'is-powered' : 'is-muted'}" type="button" data-select-led="${led.index}" title="LED ${led.index} • ${escapeHtml(led.name)}" aria-label="Editar LED ${led.index}: ${escapeHtml(led.name)}" style="left:${led.x}%;top:${led.y}%;--led-color:${led.color};--led-opacity:${opacity};--led-index:${led.index};--led-length:${led.length}%;--led-thickness:${led.thickness}px"><span>${led.index}</span></button>
+        <button class="led-zone-marker led-zone-marker-${led.type} ${state.powered ? 'is-powered' : 'is-muted'}" type="button" data-select-led="${led.index}" title="${escapeHtml(led.areaLabel)} • LED ${led.index}" aria-label="Editar ${escapeHtml(led.areaLabel)} — pixel físico LED ${led.index}" style="left:${led.x}%;top:${led.y}%;--led-color:${led.color};--led-opacity:${opacity};--led-index:${led.index};--led-length:${led.length}%;--led-thickness:${led.thickness}px"><span class="led-marker-dot"></span><span class="led-marker-area">${escapeHtml(led.shortLabel || getLedAreaShortLabel(led.area))}</span><small class="led-marker-index">LED ${led.index}</small></button>
       `;
     }).join('');
   }
@@ -825,10 +879,12 @@ function renderLedLightingMarkers() {
   if (liveLayer) {
     liveLayer.dataset.effect = state.effect;
     liveLayer.dataset.powered = state.powered ? 'true' : 'false';
+    // A prévia fotográfica usa coordenadas por área lógica; o índice físico permanece fixo na cadeia.
     liveLayer.innerHTML = leds.map((led) => {
       const opacity = state.powered ? (led.opacity / 100) * (state.brightness / 100) : 0.035;
+      const preview = getLedScenePreviewPosition(led.area);
       return `
-        <button class="ambient-live-led ambient-live-led-${led.type} ${state.powered ? 'is-powered' : 'is-muted'}" type="button" data-select-led="${led.index}" title="${escapeHtml(led.name)} • ${led.color.toUpperCase()}" aria-label="${escapeHtml(led.name)}" style="left:${led.x}%;top:${led.y}%;--led-color:${led.color};--led-opacity:${opacity};--led-index:${led.index};--led-length:${led.length}%;--led-thickness:${led.thickness}px"><span class="sr-only">LED ${led.index}: ${escapeHtml(led.name)}</span></button>
+        <button class="ambient-live-led ambient-live-led-${led.type} ${state.powered ? 'is-powered' : 'is-muted'}" type="button" data-select-led="${led.index}" title="${escapeHtml(led.areaLabel)} • LED ${led.index}" aria-label="${escapeHtml(led.areaLabel)} — pixel físico LED ${led.index}" style="left:${preview.x}%;top:${preview.y}%;--led-color:${led.color};--led-opacity:${opacity};--led-index:${led.index};--led-length:${led.length}%;--led-thickness:${led.thickness}px"><span class="ambient-live-led-label">${escapeHtml(led.shortLabel || getLedAreaShortLabel(led.area))}</span><small class="ambient-live-led-index">LED ${led.index}</small></button>
       `;
     }).join('');
   }
@@ -840,65 +896,44 @@ function getActiveMoodId() {
 }
 
 function updateSceneCabinImages() {
-  const image = zoneMapNeutralUrl;
+  // A fotografia temática pertence somente à prévia de ambiente. O mapa técnico
+  // e o editor usam sempre o diagrama SVG neutro, sem LEDs ou imagens de cena.
   const cabinPanel = $('#ambientCabinPanel');
-  const zonePhoto = $('#ambientZonePhoto');
-  const editorPhoto = $('#ledMapPhoto');
-  if (cabinPanel) {
-    cabinPanel.style.setProperty('--cabin-scene-image', `url("${image}")`);
-    cabinPanel.style.backgroundImage = `url("${image}")`;
-  }
-  if (zonePhoto && zonePhoto.getAttribute('src') !== image) zonePhoto.src = image;
-  if (editorPhoto && editorPhoto.getAttribute('src') !== image) editorPhoto.src = image;
   const mood = MOODS.find((item) => item.id === getActiveMoodId());
   if (cabinPanel) {
     cabinPanel.dataset.effect = state.effect;
     cabinPanel.dataset.powered = state.powered ? 'true' : 'false';
     cabinPanel.dataset.scene = getActiveMoodId();
+    if (mood) cabinPanel.style.setProperty('--scene-accent', mood.color);
   }
-  if (zonePhoto?.parentElement) {
-    zonePhoto.parentElement.dataset.effect = state.effect;
-    zonePhoto.parentElement.dataset.powered = state.powered ? 'true' : 'false';
-    zonePhoto.parentElement.dataset.scene = getActiveMoodId();
-  }
-  if (editorPhoto?.parentElement) {
-    editorPhoto.parentElement.dataset.effect = state.effect;
-    editorPhoto.parentElement.dataset.powered = state.powered ? 'true' : 'false';
-    editorPhoto.parentElement.dataset.scene = getActiveMoodId();
-  }
-  if (cabinPanel && mood) cabinPanel.style.setProperty('--scene-accent', mood.color);
 }
 
 function renderLightingVisuals() {
   updateSceneCabinImages();
-  // Espelha o tempo dos efeitos físicos: transição lenta (6,5 s) até rápida (1 s).
   const speed = Math.max(1, Math.min(100, state.speed));
   const animationMs = ['CHASE', 'CASCADE', 'TWINKLE'].includes(state.effect)
     ? Math.round(1200 - ((speed - 1) * (900 / 99)))
     : Math.round(6500 - ((speed - 1) * (5500 / 99)));
   document.documentElement.style.setProperty('--led-animation-duration', `${animationMs}ms`);
-  const layers = ['#ambientCabinLedMarkers', '#lightingLedMarkers'];
-  for (const selector of layers) {
-    const layer = $(selector);
-    if (!layer) continue;
-    layer.dataset.effect = state.effect;
-    layer.dataset.powered = state.powered ? 'true' : 'false';
+  const liveLayer = $('#ambientCabinLedMarkers');
+  if (liveLayer) {
+    liveLayer.dataset.effect = state.effect;
+    liveLayer.dataset.powered = state.powered ? 'true' : 'false';
   }
   const cabinPanel = $('#ambientCabinPanel');
   if (cabinPanel) {
     cabinPanel.classList.toggle('lighting-off', !state.powered);
     cabinPanel.dataset.effect = state.effect;
   }
-  const zonePreview = $('.led-zone-preview');
-  if (zonePreview) {
-    zonePreview.classList.toggle('lighting-off', !state.powered);
-    zonePreview.dataset.effect = state.effect;
-  }
-  const mapStage = $('#ledMapStage');
-  if (mapStage) {
-    mapStage.classList.toggle('lighting-off', !state.powered);
-    mapStage.dataset.effect = state.effect;
-  }
+  // O mapa de localização é técnico: sem pulsação, sem arco-íris e sem simular LEDs ligados.
+  ['.led-zone-preview', '#ledMapStage'].forEach((selector) => {
+    const stage = $(selector);
+    if (stage) {
+      stage.classList.remove('lighting-off');
+      stage.dataset.effect = 'MAP';
+      stage.dataset.powered = 'false';
+    }
+  });
 }
 
 function syncZoneControlsFromMap(zone) {
@@ -954,48 +989,48 @@ function renderLedMapping() {
   if (!markers || !list || !editor || !tester) return;
   const selected = leds.find((item) => item.index === selectedLedIndex) || leds[0];
   selectedLedIndex = selected.index;
-  updateSceneCabinImages();
 
-  markers.innerHTML = leds.map((led) => {
-    const opacity = 1;
-    return `
-      <button class="led-map-marker led-map-marker-${led.type} ${led.index === selectedLedIndex ? 'selected' : ''}" type="button" data-map-marker="${led.index}" aria-label="Selecionar LED ${led.index}" title="LED ${led.index} • ${escapeHtml(led.name)}" style="left:${led.x}%;top:${led.y}%;--led-color:${led.color};--led-opacity:${opacity};--led-index:${led.index};--led-length:${led.length}%;--led-thickness:${led.thickness}px"><span>${led.index}</span></button>
-    `;
-  }).join('');
+  markers.innerHTML = leds.map((led) => `
+    <button class="led-map-marker led-map-marker-${led.type} ${led.index === selectedLedIndex ? 'selected' : ''}" type="button" data-map-marker="${led.index}" aria-label="${escapeHtml(led.areaLabel)}, pixel físico LED ${led.index}" title="${escapeHtml(led.areaLabel)} • LED ${led.index}" style="left:${led.x}%;top:${led.y}%;--led-color:${led.color};--led-index:${led.index}">
+      <span class="led-marker-dot"></span><b class="led-marker-area">${escapeHtml(led.shortLabel || getLedAreaShortLabel(led.area))}</b><small class="led-marker-index">PIXEL ${led.index}</small>
+    </button>
+  `).join('');
 
   list.innerHTML = leds.map((led) => `
     <div class="led-map-list-row ${led.index === selectedLedIndex ? 'selected' : ''}">
-      <button class="led-map-select" type="button" data-select-led="${led.index}"><i style="--led-color:${led.color}"></i><span><b>LED ${led.index}</b><small>${escapeHtml(led.name)} • ${escapeHtml(getLedAreaLabel(led.area))}</small></span></button>
+      <button class="led-map-select" type="button" data-select-led="${led.index}">
+        <i style="--led-color:${led.color}"></i>
+        <span><b>${escapeHtml(led.shortLabel || getLedAreaShortLabel(led.area))}</b><small>LED ${led.index} • ${escapeHtml(led.name)}</small></span>
+      </button>
       <button class="led-map-test-small" type="button" data-test-led="${led.index}" title="Piscar LED ${led.index}" ${state.firmwareFeatures.includes('LED_TEST') && state.connected ? '' : 'disabled'}>TESTAR</button>
     </div>
   `).join('');
 
   editor.innerHTML = `
-    <div class="led-editor-head"><div><span class="eyebrow">PROPRIEDADES DO PONTO FÍSICO</span><b>LED ${selected.index}</b></div><span class="led-editor-zone">${escapeHtml(getLedAreaLabel(selected.area).toUpperCase())}</span></div>
-    <label class="led-field"><span>Nome do ponto</span><input class="text-field" maxlength="32" data-led-field="name" value="${escapeHtml(selected.name)}" /></label>
+    <div class="led-editor-head"><div><span class="eyebrow">LOCALIZAÇÃO CONFIGURÁVEL</span><b>${escapeHtml(selected.name)}</b><small>${escapeHtml(getLedAreaLabel(selected.area))}</small></div><span class="led-editor-zone">LED ${selected.index}</span></div>
+    <div class="led-editor-physical"><span class="led-editor-physical-dot" style="--led-color:${selected.color}"></span><div><b>PIXEL FÍSICO • LED ${selected.index}</b><small>O número segue a ordem elétrica da fita; a localização é editável.</small></div><span class="led-editor-physical-badge">GPIO 12</span></div>
+    <label class="led-field"><span>Nome personalizado</span><input class="text-field" maxlength="32" data-led-field="name" value="${escapeHtml(selected.name)}" placeholder="Ex.: Pés do motorista" /></label>
     <div class="led-field-grid">
-      <label class="led-field"><span>Onde este LED está instalado?</span><select class="text-field" data-led-field="area">${LED_AREAS.map((area) => `<option value="${area.id}" ${selected.area === area.id ? 'selected' : ''}>${escapeHtml(area.label)}</option>`).join('')}</select></label>
-      <label class="led-field"><span>Tipo de iluminação</span><select class="text-field" data-led-field="type"><option value="strip" ${selected.type === 'strip' ? 'selected' : ''}>Fita LED</option><option value="spot" ${selected.type === 'spot' ? 'selected' : ''}>Ponto de luz</option><option value="area" ${selected.type === 'area' ? 'selected' : ''}>Área iluminada</option></select></label>
+      <label class="led-field"><span>Localização no veículo</span><select class="text-field" data-led-field="area">${LED_AREAS.map((area) => `<option value="${area.id}" ${selected.area === area.id ? 'selected' : ''}>${escapeHtml(area.label)}</option>`).join('')}</select></label>
+      <label class="led-field"><span>Formato do ponto</span><select class="text-field" data-led-field="type"><option value="strip" ${selected.type === 'strip' ? 'selected' : ''}>Fita LED</option><option value="spot" ${selected.type === 'spot' ? 'selected' : ''}>Ponto</option><option value="area" ${selected.type === 'area' ? 'selected' : ''}>Área</option></select></label>
     </div>
-    <label class="led-field"><span>Cor individual <b id="ledSelectedHex">${selected.color.toUpperCase()}</b></span><input class="led-color-input" type="color" data-led-field="color" value="${selected.color}" /></label>
+    <label class="led-field"><span>Cor deste LED <b id="ledSelectedHex">${selected.color.toUpperCase()}</b></span><input class="led-color-input" type="color" data-led-field="color" value="${selected.color}" /></label>
     <div class="led-field-range"><label for="ledX">Posição horizontal</label><strong>${selected.x}%</strong><input id="ledX" type="range" min="3" max="97" value="${selected.x}" data-led-field="x" /></div>
     <div class="led-field-range"><label for="ledY">Posição vertical</label><strong>${selected.y}%</strong><input id="ledY" type="range" min="4" max="96" value="${selected.y}" data-led-field="y" /></div>
-    <div class="led-field-range"><label for="ledLength">Comprimento do facho</label><strong>${selected.length}%</strong><input id="ledLength" type="range" min="6" max="70" value="${selected.length}" data-led-field="length" /></div>
-    <div class="led-field-range"><label for="ledThickness">Espessura</label><strong>${selected.thickness}px</strong><input id="ledThickness" type="range" min="2" max="24" value="${selected.thickness}" data-led-field="thickness" /></div>
-    <div class="led-field-range"><label for="ledOpacity">Transparência / intensidade visual</label><strong>${selected.opacity}%</strong><input id="ledOpacity" type="range" min="10" max="100" value="${selected.opacity}" data-led-field="opacity" /></div>
-    <p class="led-editor-note">Arraste o ponto numerado na imagem ou use os controles de posição. O mapeamento descreve os pixels físicos da cadeia WS2812B, não os pinos GPIO.</p>
+    <div class="led-field-range"><label for="ledLength">Comprimento visual</label><strong>${selected.length}%</strong><input id="ledLength" type="range" min="6" max="70" value="${selected.length}" data-led-field="length" /></div>
+    <div class="led-field-range"><label for="ledThickness">Espessura visual</label><strong>${selected.thickness}px</strong><input id="ledThickness" type="range" min="2" max="24" value="${selected.thickness}" data-led-field="thickness" /></div>
+    <div class="led-field-range"><label for="ledOpacity">Intensidade da representação</label><strong>${selected.opacity}%</strong><input id="ledOpacity" type="range" min="10" max="100" value="${selected.opacity}" data-led-field="opacity" /></div>
+    <p class="led-editor-note">O número LED ${selected.index} identifica a posição física do pixel na fita e não muda ao editar. Você escolhe a área que ele atende. Exemplo: selecione LED 3, atribua “Pés do motorista”, escolha a cor e use TESTAR PIXEL para confirmar.</p>
   `;
 
   tester.innerHTML = leds.map((led) => `
-    <button class="led-test-card ${led.index === selectedLedIndex ? 'selected' : ''}" type="button" data-select-led="${led.index}">
-      <span class="led-test-index">LED ${led.index}</span><b>${escapeHtml(led.name)}</b><small>${escapeHtml(getLedAreaLabel(led.area))}</small>
-      <span class="led-test-action" data-test-led="${led.index}" role="button" aria-label="Testar LED ${led.index}" tabindex="0">PISCAR</span>
-    </button>
+    <div class="led-test-card ${led.index === selectedLedIndex ? 'selected' : ''}" data-select-led="${led.index}">
+      <span class="led-test-index">LED FÍSICO ${led.index}</span><b>${escapeHtml(led.shortLabel || getLedAreaShortLabel(led.area))}</b><small>${escapeHtml(led.name)} • ${escapeHtml(led.areaLabel)}</small>
+      <button class="led-test-action" type="button" data-test-led="${led.index}" aria-label="Testar LED ${led.index}">TESTAR PIXEL</button>
+    </div>
   `).join('');
-  renderLedAreaControls();
-  updateLedFirmwareStatus();
   attachLedMarkerDragging();
-  renderLightingVisuals();
+  updateLedFirmwareStatus();
 }
 
 function attachLedMarkerDragging() {
@@ -1050,19 +1085,23 @@ function handleLedMapField(event) {
   const led = state.ledMap.find((item) => item.index === selectedLedIndex);
   if (!led) return;
   const previousZone = led.zone;
+  const previousArea = getLedArea(led.area);
+  const previousName = led.name;
   if (field === 'name' || field === 'area' || field === 'type' || field === 'color') led[field] = event.target.value;
   else led[field] = Number(event.target.value);
   if (field === 'area') {
     const area = getLedArea(led.area);
+    const suggestedPosition = getLedAreaPosition(led.area);
     led.zone = area.group;
+    led.x = suggestedPosition.x;
+    led.y = suggestedPosition.y;
+    if (!previousName || previousName === previousArea.label || previousName === previousArea.shortLabel) led.name = area.label;
     led.color = state.areaColors[led.area] || led.color;
   }
   state.ledMap = normalizeLedMap(state.ledMap);
   if (field === 'color') {
     state.zones.linked = false;
-    state.areaColors[led.area] = led.color;
-    // Um conjunto lógico (ex.: banco traseiro) mantém a mesma cor em todos os pixels associados.
-    state.ledMap = state.ledMap.map((item) => item.area === led.area ? { ...item, color: led.color } : item);
+    // No editor de pixel, a cor é individual. O controle 'Cores por área' é que aplica em grupo.
     if (led.zone === 'front' || led.zone === 'rear') syncZoneControlsFromMap(led.zone);
   }
   if (field === 'area') {
@@ -1079,20 +1118,32 @@ function handleLedMapField(event) {
     marker.style.left = `${item.x}%`;
     marker.style.top = `${item.y}%`;
     marker.style.setProperty('--led-color', item.color);
-    marker.style.setProperty('--led-opacity', '1');
-    marker.style.setProperty('--led-length', `${item.length}%`);
-    marker.style.setProperty('--led-thickness', `${item.thickness}px`);
+    marker.setAttribute('title', `${item.areaLabel} • LED ${item.index}`);
+    marker.setAttribute('aria-label', `Selecionar ${item.areaLabel} — LED ${item.index}`);
+    const areaLabel = marker.querySelector('.led-marker-area');
+    const indexLabel = marker.querySelector('.led-marker-index');
+    if (areaLabel) areaLabel.textContent = item.shortLabel || getLedAreaShortLabel(item.area);
+    if (indexLabel) indexLabel.textContent = `LED ${item.index}`;
+    marker.classList.toggle('selected', item.index === selectedLedIndex);
     marker.classList.toggle('led-map-marker-strip', item.type === 'strip');
     marker.classList.toggle('led-map-marker-spot', item.type === 'spot');
     marker.classList.toggle('led-map-marker-area', item.type === 'area');
-    marker.classList.toggle('selected', item.index === selectedLedIndex);
   });
   $$('#ledMapList .led-map-select').forEach((button) => {
     const item = state.ledMap.find((entry) => entry.index === Number(button.dataset.selectLed));
     const swatch = button.querySelector('i');
     const label = button.querySelector('small');
+    const title = button.querySelector('b');
     if (item && swatch) swatch.style.setProperty('--led-color', item.color);
-    if (item && label) label.textContent = `${item.name} • ${getLedAreaLabel(item.area)}`;
+    if (item && title) title.textContent = item.shortLabel || getLedAreaShortLabel(item.area);
+    if (item && label) label.textContent = `LED ${item.index} • ${item.name}`;
+  });
+  $$('#ledTesterList [data-select-led]').forEach((card) => {
+    const item = state.ledMap.find((entry) => entry.index === Number(card.dataset.selectLed));
+    const title = card.querySelector('b');
+    const label = card.querySelector('small');
+    if (item && title) title.textContent = item.shortLabel || getLedAreaShortLabel(item.area);
+    if (item && label) label.textContent = `LED ${item.index} • ${item.name}`;
   });
   const areaColorInput = $(`#ledAreaColorGrid [data-area-color=\"${currentLed.area}\"]`);
   if (areaColorInput) areaColorInput.value = currentLed.color;
@@ -1101,7 +1152,7 @@ function handleLedMapField(event) {
   const value = event.target.parentElement?.querySelector('strong');
   if (value && ['x', 'y', 'length', 'thickness', 'opacity'].includes(field)) value.textContent = `${currentLed[field]}${field === 'thickness' ? 'px' : '%'}`;
   if ((field === 'color' || field === 'area') && state.connected && state.firmwareFeatures.includes('LED_COLOR')) {
-    state.ledMap.filter((item) => item.area === currentLed.area).forEach((item) => sendCommand(makeLedColorCommand(item.index, item.color)));
+    sendCommand(makeLedColorCommand(currentLed.index, currentLed.color));
   }
   if (field === 'area') renderLedMapping();
   renderLedLightingMarkers();
@@ -1149,7 +1200,7 @@ function showLedScanWizard(index) {
   const wizard = $('#ledScanWizard');
   if (!wizard) return;
   wizard.hidden = false;
-  $('#ledScanTitle').textContent = `LED ${index} piscou — onde ele está instalado?`;
+  $('#ledScanTitle').textContent = `LED ${index} identificado — onde ele está instalado?`;
   $('#ledScanName').value = led.name;
   $('#ledScanArea').value = led.area;
   $('#confirmLedScanMapping').textContent = index < state.ledMap.length ? 'SALVAR E TESTAR PRÓXIMO' : 'SALVAR E CONCLUIR';
@@ -1168,6 +1219,9 @@ async function confirmLedScanMapping() {
   led.name = (name || area.label).slice(0, 32);
   led.area = area.id;
   led.zone = area.group;
+  const suggestedPosition = getLedAreaPosition(area.id);
+  led.x = suggestedPosition.x;
+  led.y = suggestedPosition.y;
   led.color = state.areaColors[area.id] || led.color;
   state.ledMap = normalizeLedMap(state.ledMap);
   saveLedMapConfig();
@@ -1192,7 +1246,7 @@ async function testSingleLed(index) {
 async function startLedTestSequence() {
   if (!state.connected) { toast('Conecte o ESP32 antes de iniciar o scanner.'); return; }
   if (!state.firmwareFeatures.includes('LED_SCAN')) await verifyFirmwareInfo({ silent: true });
-  if (!state.firmwareFeatures.includes('LED_SCAN')) { toast('O ESP32 ainda não anunciou o scanner guiado. Toque em VERIFICAR FIRMWARE ou grave o Voyage Core 0.5.4.'); return; }
+  if (!state.firmwareFeatures.includes('LED_SCAN')) { toast('O ESP32 ainda não anunciou o scanner guiado. Toque em VERIFICAR FIRMWARE ou grave um Voyage Core compatível com scanner BLE.'); return; }
   ledScanActive = true; ledScanReadyIndex = null;
   ledTestSequenceAbort = false;
   if ($('#ledScanWizard')) $('#ledScanWizard').hidden = true;
@@ -1382,13 +1436,22 @@ $('#confirmLedScanMapping').addEventListener('click', confirmLedScanMapping);
 $('#cancelLedScanStep').addEventListener('click', stopLedTestSequence);
 $('#ledScanArea').addEventListener('change', (event) => {
   const area = LED_AREAS.find((item) => item.id === event.target.value);
-  if (area && $('#ledScanName') && !$('#ledScanName').value.trim()) $('#ledScanName').value = area.label;
+  const nameInput = $('#ledScanName');
+  if (area && nameInput) {
+    const currentLed = state.ledMap.find((item) => item.index === ledScanReadyIndex);
+    if (!nameInput.value.trim() || nameInput.value === currentLed?.name || nameInput.value === getLedArea(currentLed?.area).label) nameInput.value = area.label;
+  }
 });
 $('#ledMapList').addEventListener('click', (event) => { const button = event.target.closest('[data-select-led]'); if (button) { selectedLedIndex = Number(button.dataset.selectLed); renderLedMapping(); } });
 $('#ledMapEditor').addEventListener('input', handleLedMapField);
 $('#ledMapEditor').addEventListener('change', handleLedMapField);
-$('#ledMapList').addEventListener('click', async (event) => { const testButton = event.target.closest('[data-test-led]'); if (testButton) await testSingleLed(Number(testButton.dataset.testLed)); });
-$('#ledTesterList').addEventListener('click', async (event) => { const testButton = event.target.closest('[data-test-led]'); if (testButton) await testSingleLed(Number(testButton.dataset.testLed)); });
+$('#ledMapList').addEventListener('click', async (event) => { const testButton = event.target.closest('[data-test-led]'); if (testButton) { event.stopPropagation(); await testSingleLed(Number(testButton.dataset.testLed)); } });
+$('#ledTesterList').addEventListener('click', async (event) => {
+  const testButton = event.target.closest('[data-test-led]');
+  if (testButton) { event.stopPropagation(); await testSingleLed(Number(testButton.dataset.testLed)); return; }
+  const card = event.target.closest('[data-select-led]');
+  if (card) { selectedLedIndex = Number(card.dataset.selectLed); renderLedMapping(); }
+});
 
 $('#exportBackup').addEventListener('click', () => exportConfiguration(appConfig));
 $('#importBackupFile').addEventListener('change', importBackupFile);
