@@ -11,3 +11,5 @@ Funções: cinco pixels endereçáveis, cor global e individual, brilho, POWER, 
 Não incluído: OTA, relés, entradas 12 V, automações por sensores, CAN/RS-485, autenticação ou secure boot. Este firmware é pareado apenas ao hardware de cinco pixels atual.
 
 Privacidade: não publique este arquivo .ino no GitHub público.
+
+Firmware atual para o próximo teste: Voyage Core 0.5.3. Inclui scanner guiado SCAN=START/NEXT/STOP e notificações SCAN_LED, SCAN_READY e SCAN_DONE. Guardar o .ino fora do GitHub público.

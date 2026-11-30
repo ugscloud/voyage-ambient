@@ -91,23 +91,37 @@ export function makeLedColorCommand(index, color) {
   return `LC=${led},${r},${g},${b}`;
 }
 
+const FEATURE_CODES = {
+  LT: 'LED_TEST', T: 'LED_TEST',
+  LC: 'LED_COLOR', C: 'LED_COLOR',
+  FX: 'EFFECTS', F: 'EFFECTS',
+  CFG: 'PERSISTENCE', P: 'PERSISTENCE',
+  SC: 'LED_SCAN', S: 'LED_SCAN',
+};
+
+function decodeFeatureCodes(codes) {
+  return [...new Set(codes.flatMap((code) => FEATURE_CODES[code] ? [FEATURE_CODES[code]] : []))];
+}
+
 export function parseFirmwareInfo(message) {
   if (typeof message !== 'string') return null;
   if (message.startsWith('INFO=')) {
     const [version = 'Desconhecido', count = '0', ...codes] = message.slice(5).split(',');
-    return {
-      version,
-      ledCount: clamp(count, 0, 64, 0),
-      features: codes.flatMap((code) => code === 'LT' ? ['LED_TEST'] : code === 'LC' ? ['LED_COLOR'] : ['FX', 'F'].includes(code) ? ['EFFECTS'] : code === 'CFG' ? ['PERSISTENCE'] : []),
-    };
+    return { version, ledCount: clamp(count, 0, 64, 0), features: decodeFeatureCodes(codes) };
   }
   if (message.startsWith('INFO;')) {
     const fields = Object.fromEntries(message.split(';').slice(1).map((part) => part.split('=')));
     return {
       version: fields.FW || 'Desconhecido',
       ledCount: clamp(fields.LED_COUNT, 0, 64, 0),
-      features: (fields.CAPS || '').split(',').flatMap((code) => code === 'LT' ? ['LED_TEST'] : code === 'LC' ? ['LED_COLOR'] : ['FX', 'F'].includes(code) ? ['EFFECTS'] : code === 'CFG' ? ['PERSISTENCE'] : []),
+      features: decodeFeatureCodes((fields.CAPS || '').split(',')),
     };
   }
   return null;
+}
+
+export function makeLedScanCommand(action) {
+  const normalized = String(action || '').toUpperCase();
+  if (!['START', 'NEXT', 'STOP'].includes(normalized)) throw new TypeError('Ação do scanner inválida.');
+  return `SCAN=${normalized}`;
 }

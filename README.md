@@ -159,3 +159,11 @@ O firmware privado Voyage Core 0.5.1 é destinado apenas ao hardware atual (ESP3
 Validação da entrega: 44 testes automatizados passaram; os módulos JavaScript passaram em `node --check`; o firmware passou por verificação sintática C++ com stubs compatíveis. A compilação real do Vite não foi executada neste ambiente porque a instalação das dependências via npm expirou. O workflow GitHub Actions executa `npm test` e `npm run build` no push.
 
 Limites: esta versão não implementa OTA, relés físicos, entradas 12 V, sensores de porta, CAN/RS-485 ou protocolo completo de módulos auxiliares. Esses recursos exigem hardware e desenvolvimento adicional.
+
+
+## Firmware ESP32-S3 0.5.3
+Inclui scanner BLE guiado para identificar cada pixel físico em sequência. O app recebe o índice do pixel, o usuário associa a área correta, e essa associação é salva no perfil local. O código-fonte do firmware permanece em pacote privado separado.
+
+
+## Scanner guiado de LEDs — firmware 0.5.3
+No Modo Desenvolvedor, o botão INICIAR SCANNER solicita ao ESP32 que pisque um pixel por vez. O controlador envia `SCAN_LED=n` e `SCAN_READY=n`; o usuário confirma nome e área física no aplicativo e o aplicativo salva o mapeamento localmente antes de pedir o próximo pixel. O ESP32 identifica o índice físico, não a localização física automaticamente.

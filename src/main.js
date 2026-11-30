@@ -8,7 +8,7 @@ import { createRelayModuleTemplate, normalizeOutput } from './core/module-regist
 import { createAutomationDraft } from './core/automation-store.js';
 import { saveAsset, listAssets, deleteAsset } from './core/asset-library.js';
 import { exportConfiguration, exportDeveloperPackage } from './core/developer-tools.js';
-import { normalizeLedMap, makeLedTestCommand, makeLedColorCommand, parseFirmwareInfo, LED_AREAS, getLedArea, getLedAreaLabel } from './core/led-mapping.js';
+import { normalizeLedMap, makeLedTestCommand, makeLedColorCommand, makeLedScanCommand, parseFirmwareInfo, LED_AREAS, getLedArea, getLedAreaLabel } from './core/led-mapping.js';
 import zoneMapNeutralUrl from './themes/land-rover/zone-map-neutral.webp';
 
 // A configuração é única e versionada. A migração preserva as preferências da versão anterior.
@@ -71,6 +71,8 @@ let bleClient;
 let toastTimer;
 let selectedLedIndex = 1;
 let ledTestSequenceAbort = false;
+let ledScanActive = false;
+let ledScanReadyIndex = null;
 
 const app = document.querySelector('#app');
 app.innerHTML = `
@@ -315,9 +317,15 @@ app.innerHTML = `
               </div>
             </div>
             <div class="led-tester-panel">
-              <div class="led-tester-head"><div><b>Testador de LEDs</b><small>Identifique fisicamente cada fita ou ponto antes de nomear.</small></div><div class="led-tester-actions"><button class="secondary-button" id="startLedSequence" type="button">TESTAR EM SEQUÊNCIA</button><button class="secondary-button" id="stopLedTest" type="button" disabled>PARAR</button></div></div>
+              <div class="led-tester-head"><div><b>Scanner e identificador de LEDs</b><small>O ESP32 pisca um pixel por vez. Você confirma em qual parte do carro ele está instalado.</small></div><div class="led-tester-actions"><button class="secondary-button" id="startLedSequence" type="button">INICIAR SCANNER</button><button class="secondary-button" id="stopLedTest" type="button" disabled>PARAR</button></div></div>
               <div class="led-tester-list" id="ledTesterList"></div>
-              <p class="small-note" id="ledTesterStatus">O teste físico individual requer o firmware Voyage Core 0.5.2. Com o firmware atual, os cinco LEDs ainda acendem juntos.</p>
+              <div class="led-scan-wizard" id="ledScanWizard" hidden>
+                <div class="led-scan-wizard-copy"><span class="eyebrow">IDENTIFICAÇÃO FÍSICA</span><b id="ledScanTitle">LED 1 piscou</b><small>Observe o ponto que acendeu no veículo e selecione a localização correta abaixo.</small></div>
+                <label class="led-scan-field"><span>Nome que aparecerá no aplicativo</span><input class="text-field" id="ledScanName" maxlength="32" placeholder="Ex.: Fita da porta motorista" /></label>
+                <label class="led-scan-field"><span>Onde este LED está instalado?</span><select class="text-field" id="ledScanArea">${LED_AREAS.map((area) => `<option value="${area.id}">${escapeHtml(area.label)}</option>`).join('')}</select></label>
+                <div class="led-scan-wizard-actions"><button class="secondary-button" id="cancelLedScanStep" type="button">CANCELAR SCANNER</button><button class="primary-button" id="confirmLedScanMapping" type="button">SALVAR E TESTAR PRÓXIMO</button></div>
+              </div>
+              <p class="small-note" id="ledTesterStatus">Conecte o Voyage Core 0.5.3 e inicie o scanner. O ESP32 piscará o LED físico 1, depois 2, até o 5; você associa cada um à área correta.</p>
             </div>
             <div class="led-map-save-row"><span>Cada LED é um pixel físico da cadeia. Você pode renomear, reatribuir e posicionar os pontos; as alterações ficam no backup do desenvolvedor.</span><button class="primary-button" id="saveLedMap" type="button">SALVAR MAPEAMENTO</button></div>
           </article>
@@ -425,7 +433,7 @@ function toast(message) {
 bleClient = new VoyageBleClient({
   onConnectionChange: (connected) => {
     state.connected = connected;
-    if (!connected) { state.firmwareFeatures = []; state.firmwareVersion = 'Não identificado'; ledTestSequenceAbort = false; }
+    if (!connected) { state.firmwareFeatures = []; state.firmwareVersion = 'Não identificado'; ledTestSequenceAbort = false; ledScanActive = false; ledScanReadyIndex = null; if ($('#ledScanWizard')) $('#ledScanWizard').hidden = true; }
     render();
     updateLedFirmwareStatus();
     if (!connected) toast('ESP32 desconectado.');
@@ -444,6 +452,42 @@ bleClient = new VoyageBleClient({
       updateLedFirmwareStatus();
       await sendCurrentState();
       toast(`Controlador identificado: firmware ${state.firmwareVersion}.`);
+      return;
+    }
+    if (message.startsWith('SCAN_STARTED=')) {
+      ledScanActive = true; ledScanReadyIndex = null;
+      if ($('#ledScanWizard')) $('#ledScanWizard').hidden = true;
+      if ($('#ledTesterStatus')) $('#ledTesterStatus').textContent = `Scanner iniciado: ${message.split('=')[1]} pixels disponíveis. Observe a sequência física.`;
+      updateLedFirmwareStatus();
+      return;
+    }
+    if (message.startsWith('SCAN_LED=')) {
+      const index = Number(message.split('=')[1]);
+      if (Number.isInteger(index) && index >= 1 && index <= state.ledMap.length) {
+        selectedLedIndex = index;
+        if ($('#ledTesterStatus')) $('#ledTesterStatus').textContent = `O ESP32 está piscando o LED ${index}. Identifique a posição física.`;
+        renderLedMapping();
+      }
+      return;
+    }
+    if (message.startsWith('SCAN_READY=')) {
+      const index = Number(message.split('=')[1]);
+      if (Number.isInteger(index) && index >= 1 && index <= state.ledMap.length) showLedScanWizard(index);
+      return;
+    }
+    if (message.startsWith('SCAN_DONE=')) {
+      ledScanActive = false; ledScanReadyIndex = null;
+      if ($('#ledScanWizard')) $('#ledScanWizard').hidden = true;
+      if ($('#ledTesterStatus')) $('#ledTesterStatus').textContent = 'Mapeamento concluído. Os nomes e as áreas foram salvos neste aplicativo.';
+      updateLedFirmwareStatus();
+      toast('Scanner concluído. Mapeamento dos cinco LEDs salvo.');
+      return;
+    }
+    if (message === 'SCAN_STOPPED' || message === 'SCAN_TIMEOUT') {
+      ledScanActive = false; ledScanReadyIndex = null;
+      if ($('#ledScanWizard')) $('#ledScanWizard').hidden = true;
+      if ($('#ledTesterStatus')) $('#ledTesterStatus').textContent = message === 'SCAN_TIMEOUT' ? 'Scanner encerrado por inatividade.' : 'Scanner interrompido.';
+      updateLedFirmwareStatus();
       return;
     }
     if (message.startsWith('LED_TEST_STARTED=')) {
@@ -500,9 +544,9 @@ function render() {
     $('#zoneFirmwareNote').dataset.linked = state.zones.linked ? 'true' : 'false';
     $('#zoneFirmwareNote').textContent = state.firmwareFeatures.includes('LED_COLOR')
       ? `Voyage Core ${state.firmwareVersion}: cores individuais por pixel ativas. Cada área usa os LEDs associados no mapeamento.`
-      : 'As cores e posições ficam salvas no aplicativo. Para aplicar cores individuais e testar os cinco pixels, conecte o Voyage Core 0.5.2.';
+      : 'As cores e posições ficam salvas no aplicativo. Para aplicar cores individuais e mapear os cinco pixels, conecte o Voyage Core 0.5.3.';
   }
-  if ($('#effectSupportNote')) $('#effectSupportNote').textContent = state.firmwareFeatures.includes('EFFECTS') ? `Voyage Core ${state.firmwareVersion}: oito modos de iluminação reconhecidos.` : 'Os novos efeitos físicos precisam do firmware Voyage Core 0.5.2. A prévia visual funciona enquanto isso.';
+  if ($('#effectSupportNote')) $('#effectSupportNote').textContent = state.firmwareFeatures.includes('EFFECTS') ? `Voyage Core ${state.firmwareVersion}: oito modos de iluminação reconhecidos.` : 'Os novos efeitos físicos precisam do firmware Voyage Core 0.5.3. A prévia visual funciona enquanto isso.';
   if ($('#ledAreaColorGrid') && document.activeElement?.dataset?.areaColor === undefined) renderLedAreaControls();
   if ($('#homeBrightness')) $('#homeBrightness').textContent = `${state.brightness}%`;
   if ($('#homePowerText')) $('#homePowerText').textContent = state.powered ? 'SISTEMA LIGADO' : 'SISTEMA DESLIGADO';
@@ -1043,58 +1087,92 @@ function updateLedFirmwareStatus() {
   const supportsTest = state.firmwareFeatures.includes('LED_TEST');
   const supportsColor = state.firmwareFeatures.includes('LED_COLOR');
   const supportsEffects = state.firmwareFeatures.includes('EFFECTS');
+  const supportsScan = state.firmwareFeatures.includes('LED_SCAN');
   $$('.effect-button[data-effect="PULSE"], .effect-button[data-effect="WAVE"], .effect-button[data-effect="CHASE"], .effect-button[data-effect="CASCADE"], .effect-button[data-effect="TWINKLE"]').forEach((button) => {
     button.disabled = state.connected && !supportsEffects;
-    button.title = button.disabled ? 'Requer Voyage Core 0.5.2' : '';
+    button.title = button.disabled ? 'Requer Voyage Core 0.5.2 ou superior' : '';
   });
   const badge = $('#ledFirmwareBadge');
   const note = $('#ledTesterStatus');
   const start = $('#startLedSequence');
   if (badge) {
-    badge.textContent = supportsTest && supportsColor ? `FW ${state.firmwareVersion} • LEDS INDIVIDUAIS` : (state.connected ? 'FIRMWARE SEM MAPEAMENTO INDIVIDUAL' : 'CONTROLADOR NÃO IDENTIFICADO');
-    badge.classList.toggle('is-ready', supportsTest && supportsColor);
+    badge.textContent = supportsScan && supportsTest && supportsColor ? `FW ${state.firmwareVersion} • SCANNER ATIVO` : (state.connected ? 'FIRMWARE SEM SCANNER' : 'CONTROLADOR NÃO IDENTIFICADO');
+    badge.classList.toggle('is-ready', supportsScan && supportsTest && supportsColor);
   }
-  if (start) start.disabled = !state.connected || !supportsTest;
-  $$('#ledMapList [data-test-led], #ledTesterList [data-test-led]').forEach((button) => { button.disabled = !state.connected || !supportsTest; });
-  if (note && !supportsTest) note.textContent = state.connected ? 'Controlador conectado, mas sem o recurso LED_TEST. Grave o firmware Voyage Core 0.5.2 para piscar cada pixel individualmente.' : 'Conecte o ESP32 e use o firmware Voyage Core 0.5.2 para testar cada pixel individualmente.';
+  if (start) start.disabled = !state.connected || !supportsScan || ledScanActive;
+  $$('#ledMapList [data-test-led], #ledTesterList [data-test-led]').forEach((button) => { button.disabled = !state.connected || !supportsTest || ledScanActive; });
+  if (note && !supportsScan) note.textContent = state.connected ? `Firmware ${state.firmwareVersion}: teste individual pode estar disponível, mas o assistente de mapeamento exige Voyage Core 0.5.3.` : 'Conecte o ESP32 e use o firmware Voyage Core 0.5.3 para identificar e mapear cada pixel.';
   const stop = $('#stopLedTest');
-  if (stop) stop.disabled = !ledTestSequenceAbort;
+  if (stop) stop.disabled = !ledScanActive && !ledTestSequenceAbort;
+}
+
+function showLedScanWizard(index) {
+  const led = state.ledMap.find((item) => item.index === index);
+  if (!led) return;
+  ledScanReadyIndex = index;
+  selectedLedIndex = index;
+  renderLedMapping();
+  const wizard = $('#ledScanWizard');
+  if (!wizard) return;
+  wizard.hidden = false;
+  $('#ledScanTitle').textContent = `LED ${index} piscou — onde ele está instalado?`;
+  $('#ledScanName').value = led.name;
+  $('#ledScanArea').value = led.area;
+  $('#confirmLedScanMapping').textContent = index < state.ledMap.length ? 'SALVAR E TESTAR PRÓXIMO' : 'SALVAR E CONCLUIR';
+  if ($('#ledTesterStatus')) $('#ledTesterStatus').textContent = `Identificação aguardando: LED ${index} de ${state.firmwareLedCount}. Escolha a área correspondente.`;
+  updateLedFirmwareStatus();
+}
+
+async function confirmLedScanMapping() {
+  if (!ledScanActive || !ledScanReadyIndex) return;
+  const index = ledScanReadyIndex;
+  const led = state.ledMap.find((item) => item.index === index);
+  const areaId = $('#ledScanArea')?.value;
+  const area = LED_AREAS.find((item) => item.id === areaId);
+  const name = $('#ledScanName')?.value.trim();
+  if (!led || !area) { toast('Selecione uma área válida para este LED.'); return; }
+  led.name = (name || area.label).slice(0, 32);
+  led.area = area.id;
+  led.zone = area.group;
+  led.color = state.areaColors[area.id] || led.color;
+  state.ledMap = normalizeLedMap(state.ledMap);
+  saveLedMapConfig();
+  renderLedMapping();
+  $('#ledScanWizard').hidden = true;
+  ledScanReadyIndex = null;
+  if (state.firmwareFeatures.includes('LED_COLOR')) await sendCommand(makeLedColorCommand(index, led.color));
+  await sendCommand(makeLedScanCommand('NEXT'));
+  if ($('#ledTesterStatus')) $('#ledTesterStatus').textContent = index < state.ledMap.length ? `LED ${index} salvo. O ESP32 vai identificar o próximo pixel.` : 'Último LED salvo. Aguardando confirmação do controlador…';
 }
 
 async function testSingleLed(index) {
   if (!state.connected) { toast('Conecte o ESP32 antes de testar um LED.'); return; }
-  if (!state.firmwareFeatures.includes('LED_TEST')) { toast('O firmware atual não reconhece LED_TEST. Atualize para o firmware privado Voyage Core 0.5.2.'); return; }
+  if (!state.firmwareFeatures.includes('LED_TEST')) { toast('O firmware atual não reconhece LED_TEST. Grave o Voyage Core 0.5.3.'); return; }
   selectedLedIndex = index;
   renderLedMapping();
   await sendCommand(makeLedTestCommand(index));
   if ($('#ledTesterStatus')) $('#ledTesterStatus').textContent = `Piscando LED ${index}: ${state.ledMap[index - 1]?.name || 'sem nome'}.`;
 }
 
-const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
-
 async function startLedTestSequence() {
-  if (!state.connected) { toast('Conecte o ESP32 antes de iniciar a sequência.'); return; }
-  if (!state.firmwareFeatures.includes('LED_TEST')) { toast('A sequência individual requer o firmware Voyage Core 0.5.2.'); return; }
-  ledTestSequenceAbort = true;
-  updateLedFirmwareStatus();
-  for (let index = 1; index <= state.ledMap.length; index++) {
-    if (!ledTestSequenceAbort) break;
-    selectedLedIndex = index;
-    renderLedMapping();
-    if ($('#ledTesterStatus')) $('#ledTesterStatus').textContent = `Identificando LED ${index} de ${state.ledMap.length}: ${state.ledMap[index - 1].name}.`;
-    await sendCommand(makeLedTestCommand(index));
-    await wait(2050);
-  }
-  if (ledTestSequenceAbort) toast('Sequência de identificação concluída. Edite os nomes conforme os pontos que piscaram.');
+  if (!state.connected) { toast('Conecte o ESP32 antes de iniciar o scanner.'); return; }
+  if (!state.firmwareFeatures.includes('LED_SCAN')) { toast('O scanner guiado requer Voyage Core 0.5.3.'); return; }
+  ledScanActive = true; ledScanReadyIndex = null;
   ledTestSequenceAbort = false;
+  if ($('#ledScanWizard')) $('#ledScanWizard').hidden = true;
   updateLedFirmwareStatus();
+  if ($('#ledTesterStatus')) $('#ledTesterStatus').textContent = 'Iniciando scanner. O ESP32 vai piscar um LED por vez.';
+  await sendCommand(makeLedScanCommand('START'));
 }
 
 async function stopLedTestSequence() {
   ledTestSequenceAbort = false;
-  await sendCommand('LED_TEST=0');
+  if (ledScanActive && state.firmwareFeatures.includes('LED_SCAN')) await sendCommand(makeLedScanCommand('STOP'));
+  else await sendCommand('LED_TEST=0');
+  ledScanActive = false; ledScanReadyIndex = null;
+  if ($('#ledScanWizard')) $('#ledScanWizard').hidden = true;
   updateLedFirmwareStatus();
-  if ($('#ledTesterStatus')) $('#ledTesterStatus').textContent = 'Teste interrompido.';
+  if ($('#ledTesterStatus')) $('#ledTesterStatus').textContent = 'Teste/scanner interrompido.';
 }
 
 function renderRelayEditor() {
@@ -1263,6 +1341,12 @@ $('#lightingLedMarkers').addEventListener('click', (event) => { const marker = e
 $('#ambientCabinLedMarkers').addEventListener('click', (event) => { const marker = event.target.closest('[data-select-led]'); if (marker) { selectedLedIndex = Number(marker.dataset.selectLed); setView('developer'); renderLedMapping(); } });
 $('#startLedSequence').addEventListener('click', startLedTestSequence);
 $('#stopLedTest').addEventListener('click', stopLedTestSequence);
+$('#confirmLedScanMapping').addEventListener('click', confirmLedScanMapping);
+$('#cancelLedScanStep').addEventListener('click', stopLedTestSequence);
+$('#ledScanArea').addEventListener('change', (event) => {
+  const area = LED_AREAS.find((item) => item.id === event.target.value);
+  if (area && $('#ledScanName') && !$('#ledScanName').value.trim()) $('#ledScanName').value = area.label;
+});
 $('#ledMapList').addEventListener('click', (event) => { const button = event.target.closest('[data-select-led]'); if (button) { selectedLedIndex = Number(button.dataset.selectLed); renderLedMapping(); } });
 $('#ledMapEditor').addEventListener('input', handleLedMapField);
 $('#ledMapEditor').addEventListener('change', handleLedMapField);

@@ -358,3 +358,25 @@
   .led-map-layout { grid-template-columns:minmax(0,1.1fr) minmax(270px,.9fr); }
   .led-map-stage { min-height:260px; }
 }
+
+
+/* Scanner guiado de pixels Voyage Core 0.5.3 */
+.led-scan-wizard { display:grid; grid-template-columns:minmax(180px,1fr) minmax(170px,.8fr) minmax(170px,.8fr); gap:12px; align-items:end; margin-top:12px; padding:14px; border:1px solid rgba(218,194,143,.42); border-radius:12px; background:linear-gradient(135deg,rgba(218,194,143,.12),rgba(4,10,16,.72)); box-shadow:0 0 22px rgba(218,194,143,.08); }
+.led-scan-wizard[hidden] { display:none !important; }
+.led-scan-wizard-copy { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.led-scan-wizard-copy b { color:#f5e4bd; font-size:13px; font-weight:600; }
+.led-scan-wizard-copy small { color:#aab7bf; font-size:9px; line-height:1.5; }
+.led-scan-field { display:flex; flex-direction:column; gap:5px; min-width:0; color:#b5c0c7; font-size:9px; }
+.led-scan-field .text-field { min-width:0; width:100%; }
+.led-scan-wizard-actions { grid-column:1/-1; display:flex; justify-content:flex-end; gap:8px; }
+.led-scan-wizard-actions button { min-height:36px; }
+@media (max-width:900px) {
+  .led-scan-wizard { grid-template-columns:1fr 1fr; }
+  .led-scan-wizard-copy { grid-column:1/-1; }
+}
+@media (max-width:540px) {
+  .led-scan-wizard { grid-template-columns:1fr; }
+  .led-scan-wizard-copy { grid-column:auto; }
+  .led-scan-wizard-actions { flex-direction:column; }
+  .led-scan-wizard-actions button { width:100%; }
+}

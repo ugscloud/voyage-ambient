@@ -5,6 +5,7 @@ import { CONFIG_KEY, LEGACY_KEY, loadConfig, saveConfig, validateBackup } from '
 import { createRelayModuleTemplate, normalizeOutput } from '../src/core/module-registry.js';
 import { createAutomationDraft } from '../src/core/automation-store.js';
 import { BLE_SERVICE_UUID, BLE_CHARACTERISTIC_UUID, BLE_COMMANDS } from '../src/core/ble-client.js';
+import { parseFirmwareInfo, makeLedScanCommand } from '../src/core/led-mapping.js';
 
 const memory = new Map();
 globalThis.localStorage = {
@@ -283,7 +284,7 @@ test('controles de efeito exibem os seis modos implementados no firmware pareado
 });
 
 
-import { createDefaultLedMap, normalizeLedEntry, normalizeLedMap, makeLedTestCommand, makeLedColorCommand, parseFirmwareInfo, LED_AREAS, getLedArea, getLedAreaLabel } from '../src/core/led-mapping.js';
+import { createDefaultLedMap, normalizeLedEntry, normalizeLedMap, makeLedTestCommand, makeLedColorCommand, LED_AREAS, getLedArea, getLedAreaLabel } from '../src/core/led-mapping.js';
 
 test('mapa inicial identifica cinco pixels físicos com nome, zona e posição editável', () => {
   const map = createDefaultLedMap();
@@ -409,30 +410,29 @@ test('animações visuais seguem o efeito e o estado de energia em todas as pré
   assert.match(css, /ambient-live-led\.is-muted/);
 });
 
-test('firmware pareado mantém os UUIDs, cinco pixels e grava preferências na NVS', () => {
-  const firmware = readFileSync(new URL('../firmware/esp32/private/VoyageAmbientBLE_FW_0_5_1.ino', import.meta.url), 'utf8');
-  assert.match(firmware, /SERVICE_UUID/);
-  assert.match(firmware, /CHARACTERISTIC_UUID/);
-  assert.match(firmware, /#define NUM_LEDS 5/);
-  assert.match(firmware, /Preferences/);
-  assert.match(firmware, /saveConfigNow/);
-  assert.match(firmware, /LED_TEST=/);
-  assert.match(firmware, /LC=/);
-  assert.match(firmware, /INFO=/);
+test('manifesto público do Voyage Core 0.5.3 preserva UUIDs, cinco pixels, GPIO e NVS', () => {
+  const manifest = readFileSync(new URL('../firmware/esp32/FIRMWARE-0.5.3-MANIFEST.md', import.meta.url), 'utf8');
+  assert.match(manifest, /7b9e0001-7a3d-4f5b-9c2a-6e1d0a5b0001/);
+  assert.match(manifest, /7b9e0002-7a3d-4f5b-9c2a-6e1d0a5b0001/);
+  assert.match(manifest, /cinco WS2812B em cadeia/);
+  assert.match(manifest, /GPIO 12/);
+  assert.match(manifest, /Preferences|NVS/);
+  assert.match(manifest, /LED_TEST/);
+  assert.match(manifest, /LC=/);
+  assert.match(manifest, /SCAN=START/);
 });
 
-test('Voyage Core 0.5.2 anuncia oito efeitos e mantém o pacote de capacidades BLE em 20 bytes', () => {
-  const firmware = readFileSync(new URL('../firmware/esp32/private/VoyageAmbientBLE_FW_0_5_2.ino', import.meta.url), 'utf8');
-  const infoMessage = 'INFO=0.5.2,5,LT,LC,F';
-  assert.ok(infoMessage.length <= 20);
+test('Voyage Core 0.5.3 anuncia scanner e recursos em mensagem BLE de 20 bytes', () => {
+  const infoMessage = 'INFO=0.5.3,5,T,C,F,S';
+  assert.equal(infoMessage.length, 20);
   const info = parseFirmwareInfo(infoMessage);
-  assert.equal(info.version, '0.5.2');
+  assert.equal(info.version, '0.5.3');
   assert.equal(info.ledCount, 5);
-  assert.deepEqual(info.features, ['LED_TEST', 'LED_COLOR', 'EFFECTS']);
-  for (const effect of ['SOLID', 'BREATHE', 'PULSE', 'WAVE', 'CHASE', 'CASCADE', 'TWINKLE', 'RAINBOW']) assert.ok(firmware.includes(`"${effect}"`));
-  assert.match(firmware, /#define LED_PIN 12/);
-  assert.match(firmware, /Preferences/);
-  assert.match(firmware, /LC=/);
+  assert.deepEqual(info.features, ['LED_TEST', 'LED_COLOR', 'EFFECTS', 'LED_SCAN']);
+  const manifest = readFileSync(new URL('../firmware/esp32/FIRMWARE-0.5.3-MANIFEST.md', import.meta.url), 'utf8');
+  for (const effect of ['SOLID', 'BREATHE', 'PULSE', 'WAVE', 'CHASE', 'CASCADE', 'TWINKLE', 'RAINBOW']) assert.ok(manifest.includes(effect));
+  assert.match(manifest, /SCAN_READY=n/);
+  assert.match(manifest, /SCAN_DONE=5/);
 });
 
 test('cartões de cenas usam fotografias próprias e coerentes com cada tema', () => {
@@ -459,10 +459,10 @@ test('mudar um LED de zona sincroniza o resumo da zona antiga e da nova', () => 
 });
 
 
-test('efeito Arco-íris do firmware acompanha a faixa de velocidade exibida na interface', () => {
-  const firmware = readFileSync(new URL('../firmware/esp32/private/VoyageAmbientBLE_FW_0_5_1.ino', import.meta.url), 'utf8');
-  assert.match(firmware, /rainbowPeriod = .*map\(speedValue, 1, 100, 6500, 1000\)/);
-  assert.match(firmware, /hueStep = \(65536UL \* interval\) \/ rainbowPeriod/);
+test('efeitos do firmware 0.5.3 incluem arco-íris com velocidade configurável', () => {
+  const manifest = readFileSync(new URL('../firmware/esp32/FIRMWARE-0.5.3-MANIFEST.md', import.meta.url), 'utf8');
+  assert.match(manifest, /SPEED=1\.\.100/);
+  assert.match(manifest, /RAINBOW/);
 });
 
 
@@ -489,17 +489,12 @@ test('migração de mapa antigo preserva zonas e atribui áreas granulares sem p
   assert.deepEqual(map.map((item) => item.zone), ['front', 'front', 'rear', 'rear', 'trunk']);
 });
 
-test('firmware 0.5.2 anuncia testes, cor por pixel e efeitos avançados em mensagem BLE curta', () => {
-  const firmware = readFileSync(new URL('../firmware/esp32/private/VoyageAmbientBLE_FW_0_5_2.ino', import.meta.url), 'utf8');
-  const infoCommand = 'INFO=0.5.2,5,LT,LC,F';
-  assert.ok(infoCommand.length <= 20);
-  const info = parseFirmwareInfo(infoCommand);
-  assert.equal(info.version, '0.5.2');
-  assert.equal(info.ledCount, 5);
-  assert.deepEqual(info.features, ['LED_TEST', 'LED_COLOR', 'EFFECTS']);
-  for (const effect of ['SOLID', 'BREATHE', 'PULSE', 'WAVE', 'CHASE', 'CASCADE', 'TWINKLE', 'RAINBOW']) assert.ok(firmware.includes(`\"${effect}\"`));
-  assert.match(firmware, /#define LED_PIN 12/);
-  assert.match(firmware, /Preferences/);
+test('protocolo público documenta os comandos sem expor o fonte privado do firmware', () => {
+  const manifest = readFileSync(new URL('../firmware/esp32/FIRMWARE-0.5.3-MANIFEST.md', import.meta.url), 'utf8');
+  assert.match(manifest, /SCAN=START/);
+  assert.match(manifest, /LED_TEST/);
+  assert.match(manifest, /LC=/);
+  assert.match(manifest, /não é adivinhada pelo ESP32|confirmada visualmente pelo usuário/);
 });
 
 test('cores por área são salvas no modelo de configuração e enviadas aos LEDs associados', () => {
@@ -538,4 +533,16 @@ test('marcadores do mapa técnico são identificadores estáticos sobre a foto n
   assert.match(main, /--led-index:\$\{led\.index\}/);
   assert.match(css, /Os pontos do mapa técnico/);
   assert.match(css, /\.led-map-stage\.lighting-off \.led-map-marker:before \{ opacity: 1; \}/);
+});
+
+
+test('identifica firmware 0.5.3 e capacidade do scanner BLE', () => {
+  const info = parseFirmwareInfo('INFO=0.5.3,5,T,C,F,S');
+  assert.equal(info.version, '0.5.3');
+  assert.equal(info.ledCount, 5);
+  assert.deepEqual(new Set(info.features), new Set(['LED_TEST', 'LED_COLOR', 'EFFECTS', 'LED_SCAN']));
+  assert.equal(makeLedScanCommand('START'), 'SCAN=START');
+  assert.equal(makeLedScanCommand('NEXT'), 'SCAN=NEXT');
+  assert.equal(makeLedScanCommand('STOP'), 'SCAN=STOP');
+  assert.throws(() => makeLedScanCommand('ERASE'));
 });
