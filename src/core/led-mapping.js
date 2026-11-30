@@ -92,25 +92,32 @@ export function makeLedColorCommand(index, color) {
 }
 
 const FEATURE_CODES = {
-  LT: 'LED_TEST', T: 'LED_TEST',
-  LC: 'LED_COLOR', C: 'LED_COLOR',
-  FX: 'EFFECTS', F: 'EFFECTS',
-  CFG: 'PERSISTENCE', P: 'PERSISTENCE',
-  SC: 'LED_SCAN', S: 'LED_SCAN',
+  LT: 'LED_TEST', T: 'LED_TEST', LED_TEST: 'LED_TEST', LEDTEST: 'LED_TEST',
+  LC: 'LED_COLOR', C: 'LED_COLOR', LED_COLOR: 'LED_COLOR', LEDCOLOR: 'LED_COLOR',
+  FX: 'EFFECTS', F: 'EFFECTS', EFFECTS: 'EFFECTS',
+  CFG: 'PERSISTENCE', P: 'PERSISTENCE', PERSISTENCE: 'PERSISTENCE', NVS: 'PERSISTENCE',
+  SC: 'LED_SCAN', S: 'LED_SCAN', LED_SCAN: 'LED_SCAN', SCANNER: 'LED_SCAN',
 };
 
 function decodeFeatureCodes(codes) {
-  return [...new Set(codes.flatMap((code) => FEATURE_CODES[code] ? [FEATURE_CODES[code]] : []))];
+  return [...new Set(codes.flatMap((code) => {
+    const normalized = String(code || '').trim().toUpperCase();
+    return FEATURE_CODES[normalized] ? [FEATURE_CODES[normalized]] : [];
+  }))];
 }
 
 export function parseFirmwareInfo(message) {
   if (typeof message !== 'string') return null;
-  if (message.startsWith('INFO=')) {
-    const [version = 'Desconhecido', count = '0', ...codes] = message.slice(5).split(',');
-    return { version, ledCount: clamp(count, 0, 64, 0), features: decodeFeatureCodes(codes) };
+  const normalized = message.trim();
+  if (/^INFO=/i.test(normalized)) {
+    const [version = 'Desconhecido', count = '0', ...codes] = normalized.slice(normalized.indexOf('=') + 1).split(',');
+    return { version: version.trim(), ledCount: clamp(count, 0, 64, 0), features: decodeFeatureCodes(codes) };
   }
-  if (message.startsWith('INFO;')) {
-    const fields = Object.fromEntries(message.split(';').slice(1).map((part) => part.split('=')));
+  if (/^INFO;/i.test(normalized)) {
+    const fields = Object.fromEntries(normalized.split(';').slice(1).map((part) => {
+      const [key, ...value] = part.split('=');
+      return [String(key || '').trim().toUpperCase(), value.join('=').trim()];
+    }));
     return {
       version: fields.FW || 'Desconhecido',
       ledCount: clamp(fields.LED_COUNT, 0, 64, 0),

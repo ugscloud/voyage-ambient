@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { CONFIG_KEY, LEGACY_KEY, loadConfig, saveConfig, validateBackup } from '../src/core/config-store.js';
 import { createRelayModuleTemplate, normalizeOutput } from '../src/core/module-registry.js';
 import { createAutomationDraft } from '../src/core/automation-store.js';
-import { BLE_SERVICE_UUID, BLE_CHARACTERISTIC_UUID, BLE_COMMANDS } from '../src/core/ble-client.js';
+import { BLE_SERVICE_UUID, BLE_CHARACTERISTIC_UUID, BLE_COMMANDS, VoyageBleClient } from '../src/core/ble-client.js';
 import { parseFirmwareInfo, makeLedScanCommand } from '../src/core/led-mapping.js';
 
 const memory = new Map();
@@ -247,7 +247,7 @@ test('iluminação contém cenas Voyage, efeitos BLE suportados e configuração
   assert.match(main, /id="frontZoneColor"/);
   assert.match(main, /id="rearZoneColor"/);
   assert.match(main, /id="syncZoneColors"/);
-  assert.match(main, /Voyage Core 0\.5\.2/);
+  assert.match(main, /suporte a LED_COLOR/);
 });
 
 test('preferências de cor dianteira e traseira permanecem salvas na configuração', () => {
@@ -545,4 +545,45 @@ test('identifica firmware 0.5.3 e capacidade do scanner BLE', () => {
   assert.equal(makeLedScanCommand('NEXT'), 'SCAN=NEXT');
   assert.equal(makeLedScanCommand('STOP'), 'SCAN=STOP');
   assert.throws(() => makeLedScanCommand('ERASE'));
+});
+
+
+test('parser identifica firmware 0.5.4 com espaços e capacidades abreviadas', () => {
+  const info = parseFirmwareInfo('  INFO=0.5.4,5,T,C,F,S  ');
+  assert.equal(info.version, '0.5.4');
+  assert.equal(info.ledCount, 5);
+  assert.deepEqual(new Set(info.features), new Set(['LED_TEST', 'LED_COLOR', 'EFFECTS', 'LED_SCAN']));
+});
+
+test('requestInfo lê a característica GATT quando a notificação BLE não chega', async () => {
+  const messages = [];
+  const client = new VoyageBleClient({ onMessage: (message) => messages.push(message) });
+  client.server = { connected: true };
+  const encoded = new TextEncoder().encode('INFO=0.5.4,5,T,C,F,S');
+  client.characteristic = {
+    properties: { read: true },
+    writeValueWithResponse: async () => true,
+    readValue: async () => new DataView(encoded.buffer),
+  };
+  const result = await client.requestInfo({ timeoutMs: 150 });
+  assert.equal(result, 'INFO=0.5.4,5,T,C,F,S');
+  assert.ok(messages.includes(result));
+});
+
+test('aplicativo permite verificar novamente o firmware e não fixa instrução antiga 0.5.2/0.5.3', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const html = main.slice(main.indexOf('Scanner e identificador de LEDs') - 500, main.indexOf('Scanner e identificador de LEDs') + 1500);
+  assert.match(html, /id=\"verifyLedFirmware\"/);
+  assert.match(main, /bleClient\.requestInfo/);
+  assert.doesNotMatch(main, /Grave o Voyage Core 0\.5\.[23]/);
+});
+
+test('manifesto público do firmware 0.5.4 documenta leitura GATT e payload INFO em 20 bytes', () => {
+  const firmware = readFileSync(new URL('../firmware/esp32/FIRMWARE-0.5.4-MANIFEST.md', import.meta.url), 'utf8');
+  const info = 'INFO=0.5.4,5,T,C,F,S';
+  assert.equal(new TextEncoder().encode(info).length, 20);
+  assert.match(firmware, /INFO=0\.5\.4,5,T,C,F,S/);
+  assert.match(firmware, /onRead\(\)/);
+  assert.match(firmware, /readValue\(\)/);
+  assert.match(firmware, /3\.3\.12/);
 });
