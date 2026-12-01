@@ -1,0 +1,44 @@
+/* Voyage Ambient — iluminação premium / camada visual 0.4.3 */
+.ambient-theme-card{min-height:118px;isolation:isolate;box-shadow:inset 0 0 0 1px rgba(255,255,255,.025),0 10px 24px rgba(0,0,0,.18)}
+.ambient-theme-card:before{background-image:linear-gradient(115deg,rgba(3,8,13,.16),rgba(3,8,13,.58)),url('./scenes/moonlight.webp');background-position:center;background-size:cover;opacity:.96;filter:saturate(1.08);transform:scale(1.01)}
+.ambient-theme-card:hover:before{transform:scale(1.065)}
+.theme-flora:before{background-image:linear-gradient(115deg,rgba(3,8,13,.12),rgba(3,8,13,.56)),url('./scenes/flora.webp');filter:saturate(1.12)}
+.theme-sport:before{background-image:linear-gradient(115deg,rgba(3,8,13,.12),rgba(3,8,13,.56)),url('./scenes/sport.webp');filter:saturate(1.12)}
+.theme-sport-pulse:before{background-image:linear-gradient(115deg,rgba(3,8,13,.12),rgba(3,8,13,.56)),url('./scenes/sport-pulse.webp');filter:saturate(1.12)}
+.theme-moonlight:before{background-image:linear-gradient(115deg,rgba(3,8,13,.12),rgba(3,8,13,.56)),url('./scenes/moonlight.webp');filter:saturate(1.06)}
+.theme-ocean:before{background-image:linear-gradient(115deg,rgba(3,8,13,.12),rgba(3,8,13,.56)),url('./scenes/ocean.webp');filter:saturate(1.1)}
+.theme-aurora:before{background-image:linear-gradient(115deg,rgba(3,8,13,.12),rgba(3,8,13,.56)),url('./scenes/aurora.webp');filter:saturate(1.12)}
+.theme-sunset:before{background-image:linear-gradient(115deg,rgba(3,8,13,.12),rgba(3,8,13,.56)),url('./scenes/sunset.webp');filter:saturate(1.12)}
+.theme-relax:before{background-image:linear-gradient(115deg,rgba(3,8,13,.12),rgba(3,8,13,.56)),url('./scenes/relax.webp');filter:saturate(1.02)}
+.ambient-theme-card:after{background:linear-gradient(90deg,color-mix(in srgb,var(--mood,#5d83a1) 20%,transparent),transparent 74%),linear-gradient(0deg,rgba(3,8,13,.94),rgba(3,8,13,.04) 88%)}
+.ambient-theme-card b{font-size:13px;letter-spacing:.2px}
+.ambient-theme-card small{font-size:9px}
+.ambient-theme-card.active{box-shadow:0 0 0 1px var(--mood),0 8px 28px color-mix(in srgb,var(--mood) 20%,transparent)}
+.ambient-effects-grid-expanded{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.ambient-effects-grid .effect-button{position:relative;min-height:128px;padding:13px;background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(0,0,0,.32));overflow:hidden}
+.ambient-effects-grid .effect-button:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 10% 0%,color-mix(in srgb,var(--ambient) 13%,transparent),transparent 65%);opacity:.8}
+.effect-visual{height:52px;border:1px solid rgba(255,255,255,.07);background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.035),rgba(0,0,0,.35))}
+.effect-visual:before{height:4px;box-shadow:0 0 8px 2px var(--ambient),0 0 22px 5px color-mix(in srgb,var(--ambient) 50%,transparent)}
+.effect-static:before{left:8%;right:8%;height:5px}
+.effect-breathe:before{animation:ambientBreath 3.8s ease-in-out infinite}
+.effect-pulse:before{animation:voyage-effect-pulse 1.35s cubic-bezier(.4,0,.2,1) infinite}
+.effect-wave:before{height:9px;filter:blur(2px);background:linear-gradient(90deg,transparent 0%,var(--ambient) 28%,#fff 50%,var(--ambient) 72%,transparent 100%);background-size:220% 100%;animation:voyage-effect-wave 2s linear infinite}
+.effect-chase:before{width:34%;left:0;right:auto;height:7px;background:linear-gradient(90deg,transparent,var(--ambient),#fff);animation:voyage-effect-chase 1.25s ease-in-out infinite}
+.effect-cascade:before{height:15px;left:12%;right:12%;background:repeating-linear-gradient(90deg,var(--ambient) 0 5px,transparent 5px 13px);animation:voyage-effect-wave 2.4s linear infinite}
+.effect-twinkle:before{height:7px;background:radial-gradient(circle at 12% 50%,#fff 0 2px,var(--ambient) 3px,transparent 9px),radial-gradient(circle at 43% 50%,#fff 0 2px,var(--ambient) 3px,transparent 9px),radial-gradient(circle at 78% 50%,#fff 0 2px,var(--ambient) 3px,transparent 9px);animation:voyage-twinkle 1.8s ease-in-out infinite}
+.effect-spectrum:before{height:7px;background:linear-gradient(90deg,#ff3030,#ffc43b,#36db71,#24d8e2,#397aff,#a347ff,#ff4ab4);background-size:200% 100%;animation:voyage-effect-wave 2.8s linear infinite}
+@keyframes voyage-twinkle{0%,100%{opacity:.45;filter:brightness(.8)}45%{opacity:1;filter:brightness(1.7)}}
+.ambient-effects-grid .effect-button b{font-size:12px}
+.ambient-effects-grid .effect-button small{font-size:8px;line-height:1.4}
+.ambient-effects-grid .effect-button.active{border-color:var(--gold,#d9c394);box-shadow:0 0 0 1px rgba(217,195,148,.2),0 8px 24px rgba(0,0,0,.22)}
+.lighting-mapping-card{width:100%;margin-top:6px;padding:0;border:0;background:transparent;box-shadow:none}
+.lighting-mapping-card .dev-section-heading{padding:0 0 14px}
+.lighting-mapping-card .led-map-layout{grid-template-columns:minmax(0,1fr) minmax(260px,.85fr)}
+.lighting-mapping-card .led-map-stage{min-height:390px}
+.lighting-mapping-card .led-tester-panel,.lighting-mapping-card .led-map-save-row{margin-top:15px}
+.lighting-mapping-panel .ambient-panel-heading{margin-bottom:14px}
+.led-area-empty-note{grid-column:1/-1;padding:15px;border:1px dashed rgba(255,255,255,.16);border-radius:10px;color:#aebbc3;font-size:9px;line-height:1.5}
+.led-area-color-card{transition:border-color .18s,background .18s}
+.led-area-color-card:hover{border-color:rgba(225,204,160,.42);background:rgba(225,204,160,.07)}
+@media(max-width:760px){.ambient-theme-card{min-height:104px}.ambient-effects-grid-expanded{grid-template-columns:repeat(2,minmax(0,1fr))}.lighting-mapping-card .led-map-layout{grid-template-columns:1fr}.lighting-mapping-card .led-map-stage{min-height:300px}.lighting-mapping-card .led-tester-head{align-items:flex-start;flex-direction:column}.lighting-mapping-card .led-tester-actions{width:100%;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.ambient-theme-card,.ambient-theme-card:before,.effect-visual:before{animation:none!important;transition:none!important}}
