@@ -830,7 +830,7 @@ function setPower(powered) {
   if (powered && SOFTWARE_EFFECTS.includes(state.effect)) startSoftwareEffect(state.effect);
 }
 
-function applyMood(moodId) {
+async function applyMood(moodId) {
   stopSoftwareEffect();
   const mood = MOODS.find((item) => item.id === moodId);
   if (!mood) return;
@@ -852,10 +852,11 @@ function applyMood(moodId) {
   $$('[data-mood]').forEach((button) => button.classList.toggle('active', button.dataset.mood === moodId));
   if (moodId === 'travel') {
     state.effect = 'SOLID';
-    sendCurrentState({ startEffects: false }).then(() => playTravelIntro());
+    await sendCurrentState({ startEffects: false });
+    await playTravelIntro();
   } else {
-    sendCurrentState();
-    if (['sport', 'moonlight', 'country', 'flora'].includes(moodId)) playStaticSceneEntry(moodId);
+    await sendCurrentState({ startEffects: false });
+    if (['sport', 'moonlight', 'country', 'flora'].includes(moodId)) await playStaticSceneEntry(moodId);
   }
   toast(`Cena ${mood.name} aplicada.`);
 }
