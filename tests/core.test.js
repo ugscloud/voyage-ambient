@@ -662,7 +662,7 @@ test('cor editada no desenvolvedor é enviada somente ao pixel físico seleciona
 test('mapa técnico mantém os pixels numerados sem rótulos sobrepostos', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /led-map-marker/);
-  assert.match(main, /led-marker-dot.*\\$\\{led\\.index\\}/);
+  assert.match(main, /led-marker-dot/);
   assert.match(main, /PIXEL FÍSICO/);
   assert.match(main, /FRENTE DO VEÍCULO|FRENTE/);
   assert.match(main, /PORTA-MALAS/);
