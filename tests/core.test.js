@@ -286,12 +286,11 @@ test('controles de efeito exibem os seis modos implementados no firmware pareado
 
 import { createDefaultLedMap, normalizeLedEntry, normalizeLedMap, makeLedTestCommand, makeLedColorCommand, LED_AREAS, getLedArea, getLedAreaLabel, getLedAreaShortLabel, getLedAreaPosition } from '../src/core/led-mapping.js';
 
-test('mapa inicial identifica cinco pixels físicos com nome, zona e posição editável', () => {
+test('mapa inicial mantém cinco índices físicos sem inventar localizações antes da configuração', () => {
   const map = createDefaultLedMap();
   assert.equal(map.length, 5);
-  assert.equal(map[0].name, 'Lado do motorista');
-  assert.equal(map[1].name, 'Lado do passageiro');
-  assert.equal(map[4].zone, 'trunk');
+  assert.ok(map.every((item) => item.name === 'LED não mapeado'));
+  assert.ok(map.every((item) => item.area === 'unassigned'));
   assert.ok(map.every((item) => item.x >= 3 && item.x <= 97 && item.y >= 4 && item.y <= 96));
 });
 
