@@ -647,7 +647,7 @@ function render() {
   $('#footerConnection').textContent = state.connected ? 'CONTROLADOR CONECTADO' : 'CONTROLADOR NÃO CONECTADO';
   $('#savedCameraPackage').textContent = state.cameraPackage || 'Identificador ainda não configurado';
   $('#cameraPackage').value = state.cameraPackage;
-  $('[data-effect]').forEach((button) => button.classList.toggle('active', button.dataset.effect === state.effect));
+  $$('[data-effect]').forEach((button) => button.classList.toggle('active', button.dataset.effect === state.effect));
   $$('.color-choice').forEach((button) => button.classList.toggle('selected', button.dataset.color.toLowerCase() === color.toLowerCase()));
   renderLedLightingMarkers();
   renderLightingVisuals();
@@ -665,12 +665,12 @@ if (lightingMappingMount && ledMappingCard) {
 
 function setLightingTab(tab) {
   const safeTab = ['ambiente', 'cor', 'zonas', 'efeitos', 'mapeamento'].includes(tab) ? tab : 'ambiente';
-  $('[data-light-tab]').forEach((button) => {
+  $$('[data-light-tab]').forEach((button) => {
     const active = button.dataset.lightTab === safeTab;
     button.classList.toggle('active', active);
     button.setAttribute('aria-selected', active ? 'true' : 'false');
   });
-  $('[data-light-panel]').forEach((panel) => {
+  $$('[data-light-panel]').forEach((panel) => {
     const active = panel.dataset.lightPanel === safeTab;
     panel.classList.toggle('active', active);
     panel.hidden = !active;
@@ -849,7 +849,7 @@ async function applyMood(moodId) {
   saveState(); render();
   renderLedAreaControls();
   renderLedMapping();
-  $('[data-mood]').forEach((button) => button.classList.toggle('active', button.dataset.mood === moodId));
+  $$('[data-mood]').forEach((button) => button.classList.toggle('active', button.dataset.mood === moodId));
   if (moodId === 'travel') {
     state.effect = 'SOLID';
     await sendCurrentState({ startEffects: false });
@@ -1474,7 +1474,7 @@ async function renderAssetList() {
     }
     container.innerHTML = assets.map((asset) => `
       <div class="dev-list-row"><div><b>${escapeHtml(asset.name)}</b><small>${(asset.size / 1024 / 1024).toFixed(2)} MB • ${escapeHtml(asset.type)}</small></div><button class="asset-delete" data-delete-asset="${escapeHtml(asset.id)}">REMOVER</button></div>`).join('');
-    $('[data-delete-asset]').forEach((button) => button.addEventListener('click', async () => {
+    $$('[data-delete-asset]').forEach((button) => button.addEventListener('click', async () => {
       try { await deleteAsset(button.dataset.deleteAsset); toast('Arquivo removido da biblioteca local.'); renderAssetList(); }
       catch (error) { toast(`Não foi possível remover: ${error.message}`); }
     }));
@@ -1569,10 +1569,10 @@ function renderMoodCards() {
   $('#moodCards').querySelectorAll('[data-mood]').forEach((button) => button.addEventListener('click', () => applyMood(button.dataset.mood)));
 }
 
-$('[data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
-$('[data-light-tab]').forEach((button) => button.addEventListener('click', () => setLightingTab(button.dataset.lightTab)));
+$$('[data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
+$$('[data-light-tab]').forEach((button) => button.addEventListener('click', () => setLightingTab(button.dataset.lightTab)));
 setLightingTab('ambiente');
-$('[data-go]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.go)));
+$$('[data-go]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.go)));
 $('#homeMenuTrigger')?.addEventListener('click', () => { const panel = $('#homeMenuPanel'); const open = panel.hidden; panel.hidden = !open; $('#homeMenuTrigger').setAttribute('aria-expanded', String(open)); });
 const savedHomeTheme = localStorage.getItem('voyage-home-theme') || '1';
 $('#view-home .home-hero')?.setAttribute('data-menu-style', savedHomeTheme);
@@ -1585,8 +1585,8 @@ $('#frontZoneColor').addEventListener('input', (event) => setZoneColor('front', 
 $('#rearZoneColor').addEventListener('input', (event) => setZoneColor('rear', event.target.value));
 $('#syncZoneColors').addEventListener('click', () => { state.zones = { ...state.zones, front: state.color, rear: state.color, linked: true }; state.areaColors = Object.fromEntries(LED_AREAS.map((area) => [area.id, state.color])); state.ledMap = normalizeLedMap(state.ledMap).map((item) => ({ ...item, color: state.color })); saveState(); render(); renderLedAreaControls(); if (state.firmwareFeatures.includes('LED_COLOR')) state.ledMap.forEach((item) => sendCommand(makeLedColorCommand(item.index, item.color))); toast('Todas as áreas foram sincronizadas.'); });
 $('#ledAreaColorGrid').addEventListener('change', (event) => { const input = event.target.closest('[data-area-color]'); if (input) setAreaColor(input.dataset.areaColor, input.value); });
-$('[data-effect]').forEach((button) => button.addEventListener('click', () => applyEffect(button.dataset.effect)));
-$('[data-mood]').forEach((button) => button.addEventListener('click', () => applyMood(button.dataset.mood)));
+$$('[data-effect]').forEach((button) => button.addEventListener('click', () => applyEffect(button.dataset.effect)));
+$$('[data-mood]').forEach((button) => button.addEventListener('click', () => applyMood(button.dataset.mood)));
 $('#connectButton').addEventListener('click', connectBluetooth);
 $('#disconnectButton').addEventListener('click', disconnectBluetooth);
 $('#saveCameraPackage').addEventListener('click', saveCameraPackage);
