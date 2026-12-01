@@ -773,7 +773,7 @@ function startSoftwareEffect(effect) {
   stopSoftwareEffect();
   const token = softwareEffectToken;
   const leds = orderedMappedLeds();
-  if (!state.connected || !state.firmwareFeatures.includes('LED_COLOR')) return;
+  if (!state.connected || !state.powered || !state.firmwareFeatures.includes('LED_COLOR')) return;
   if (leds.length < 2) { toast('Mapeie pelo menos dois LEDs para executar este efeito.'); return; }
   let frame = 0;
   const tick = async () => {
@@ -855,7 +855,7 @@ function applyMood(moodId) {
 }
 
 async function playConnectionWelcome() {
-  if (!state.connected || !state.firmwareFeatures.includes('LED_COLOR')) return;
+  if (!state.connected || !state.powered || !state.firmwareFeatures.includes('LED_COLOR')) return;
   stopSoftwareEffect();
   const mapped = normalizeLedMap(state.ledMap).filter((led) => led.area !== 'unassigned');
   const front = mapped.filter((led) => getLedArea(led.area).group === 'front');
