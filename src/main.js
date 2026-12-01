@@ -749,8 +749,7 @@ function stopSoftwareEffect() {
 
 function orderedMappedLeds() {
   return normalizeLedMap(state.ledMap).filter((led) => led.area !== 'unassigned').sort((a, b) => {
-    const pa = getLedAreaPosition(a.area); const pb = getLedAreaPosition(b.area);
-    return pa.y - pb.y || pa.x - pb.x || a.index - b.index;
+    return a.y - b.y || a.x - b.x || a.index - b.index;
   });
 }
 
@@ -799,7 +798,10 @@ function applyEffect(effect) {
   stopSoftwareEffect();
   state.effect = effect; saveState(); render();
   if (software) { sendCommand('EFFECT=SOLID'); startSoftwareEffect(effect); }
-  else sendCommand(`EFFECT=${effect}`);
+  else {
+    if (state.connected && state.firmwareFeatures.includes('LED_COLOR')) normalizeLedMap(state.ledMap).filter((led) => led.area !== 'unassigned').forEach((led) => sendCommand(makeLedColorCommand(led.index, led.color)));
+    sendCommand(`EFFECT=${effect}`);
+  }
   const labels = { SOLID:'Estático', BREATHE:'Respiração', PULSE:'Pulso', WAVE:'Onda', CHASE:'Cometa', CASCADE:'Cascata', TWINKLE:'Cintilante', RAINBOW:'Arco-íris', FRONT_BACK:'Frente para trás', BACK_FRONT:'Trás para frente', ALTERNATE:'Alternado', METEOR:'Meteor', CROSS_ZONE:'Ondas por zona', COLOR_FLOW:'Fluxo de cores' };
   toast(`Efeito ${labels[effect] || effect} selecionado.`);
 }
@@ -809,6 +811,7 @@ function setPower(powered) {
   if (!powered) stopSoftwareEffect();
   saveState(); render();
   sendCommand(`POWER=${powered ? 1 : 0}`);
+  if (powered && SOFTWARE_EFFECTS.includes(state.effect)) startSoftwareEffect(state.effect);
 }
 
 function applyMood(moodId) {
