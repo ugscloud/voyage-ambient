@@ -116,3 +116,17 @@
 @media(prefers-reduced-motion:reduce){
   .effect-front-back:before,.effect-back-front:before,.effect-alternate:before,.effect-meteor:before,.effect-cross-zone:before,.effect-color-flow:before{animation:none!important}
 }
+
+
+/* 0.5.1 — slow, composed motion and a compact effect selector for custom colour */
+.ambient-theme-card.theme-country:before{background-image:linear-gradient(115deg,rgba(4,9,15,.18),rgba(4,9,15,.7)),url('./scenes/sunset.webp');background-position:center 52%;filter:sepia(.28) saturate(1.08)}
+.ambient-theme-card.theme-travel:before{background-image:linear-gradient(115deg,rgba(4,9,15,.18),rgba(4,9,15,.7)),url('./scenes/ocean.webp');background-position:center 48%;filter:saturate(.82)}
+.ambient-theme-card.theme-country{--mood:#d9a568}
+.ambient-theme-card.theme-travel{--mood:#78afc4}
+.ambient-effects-grid-expanded .effect-visual:before{animation-duration:4.8s!important}
+.ambient-effects-grid-expanded .effect-visual:after{animation-duration:5.6s!important}
+.ambient-color-effects{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.09)}
+.ambient-color-effect-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ambient-color-effect-options button{min-height:38px;padding:8px 6px;border:1px solid rgba(255,255,255,.13);border-radius:8px;background:rgba(255,255,255,.035);color:#c9d4d9;font-size:9px;letter-spacing:.5px;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.ambient-color-effect-options button.active{border-color:rgba(220,198,151,.65);background:rgba(220,198,151,.12);color:#f2dfb6}
+@media(max-width:560px){.ambient-color-effect-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
