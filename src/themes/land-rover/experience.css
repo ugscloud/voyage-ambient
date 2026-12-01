@@ -1127,7 +1127,7 @@
 #view-home .home-hero[data-menu-style="2"]{background-image:url('./land-rover-cabin.webp');background-position:center 45%}
 #view-home .home-hero[data-menu-style="3"]{background-image:url('./scenes/moonlight.webp');background-position:center 52%}
 #view-home .home-hero[data-menu-style="4"]{background-image:url('./scenes/aurora.webp');background-position:center 48%}
-#view-home .home-hero[data-menu-style="3"] .home-hero:before{background:linear-gradient(90deg,rgba(3,8,14,.9),rgba(3,8,14,.38) 68%),linear-gradient(0deg,rgba(3,8,14,.92),transparent 60%)}
+#view-home .home-hero[data-menu-style="3"]:before{background:linear-gradient(90deg,rgba(3,8,14,.9),rgba(3,8,14,.38) 68%),linear-gradient(0deg,rgba(3,8,14,.92),transparent 60%)}
 #view-home .home-hero[data-menu-style="4"] .home-feature-card{border-color:rgba(167,190,220,.32)}
 @media(max-width:760px){
   .home-hero-topline{align-items:flex-start}
