@@ -197,8 +197,8 @@ app.innerHTML = `
                 <h2>Uma atmosfera.<br><em>Do seu jeito.</em></h2>
                 <p>Escolha cores, zonas e efeitos para o interior.</p>
               </div>
-              <div class="ambient-cabin-led-layer" id="ambientCabinLedMarkers" aria-label="Iluminação mapeada em tempo real"></div>
-              <div class="ambient-cabin-caption"><span><i class="live-dot" id="lightingStatusDot"></i><b id="lightingState">ILUMINAÇÃO ATIVA</b></span><small>5 PIXELS ENDEREÇÁVEIS • GPIO 12</small></div>
+              <div class="ambient-cabin-led-layer" id="ambientCabinLedMarkers" aria-hidden="true"></div>
+              <div class="ambient-cabin-caption"><span><i class="live-dot" id="lightingStatusDot"></i><b id="lightingState">ILUMINAÇÃO ATIVA</b></span><small>VOYAGE AMBIENT • CABIN LIGHTING</small></div>
             </section>
 
             <div class="ambient-control-panel">
@@ -224,22 +224,13 @@ app.innerHTML = `
               </section>
 
               <section class="ambient-tab-panel" id="lighting-panel-zonas" data-light-panel="zonas" hidden>
-                <div class="ambient-panel-heading"><div><span class="eyebrow">PERSONALIZAÇÃO POR ÁREA</span><h2>Zonas de iluminação</h2><p>Escolha uma área e defina sua cor. Cada ponto corresponde a um LED físico identificado pelo ESP32.</p></div><span class="panel-counter">5 PIXELS FÍSICOS • ÁREAS EDITÁVEIS</span></div>
-                <div class="ambient-zone-preview led-zone-preview">${ledSchematicMarkup('zones')}<div class="ambient-zone-preview-caption"><span>MAPA TÉCNICO • PONTOS CONFIGURADOS</span><small>SEM FOTO • SEM LUZES SIMULADAS</small></div></div>
-                <div class="ambient-zone-controls" aria-hidden="true">
-                  <article class="ambient-zone-control"><div class="ambient-zone-top"><span class="zone-index">01</span><div><b>Dianteira</b><small>Motorista e passageiro</small></div><span class="zone-swatch" id="frontZoneSwatch"></span></div><div class="ambient-zone-input-row"><label for="frontZoneColor">Cor dianteira</label><input id="frontZoneColor" type="color" value="#91B4D8" tabindex="-1"/><strong id="frontZoneHex">#91B4D8</strong></div></article>
-                  <article class="ambient-zone-control"><div class="ambient-zone-top"><span class="zone-index">02</span><div><b>Traseira</b><small>Banco traseiro</small></div><span class="zone-swatch" id="rearZoneSwatch"></span></div><div class="ambient-zone-input-row"><label for="rearZoneColor">Cor traseira</label><input id="rearZoneColor" type="color" value="#91B4D8" tabindex="-1"/><strong id="rearZoneHex">#91B4D8</strong></div></article>
-                </div>
-                <div class="ambient-area-color-section">
-                  <div class="ambient-panel-subhead"><b>Cores por área do veículo</b><small>ASSOCIE CORES AOS PONTOS MAPEADOS</small></div>
-                  <div class="ambient-area-color-grid" id="ledAreaColorGrid"></div>
-                </div>
-                <div class="ambient-zone-footer"><button class="ambient-inline-action" id="syncZoneColors" type="button">⛓ UNIFICAR TODAS AS CORES</button><p id="zoneFirmwareNote">As cores por área ficam salvas no aplicativo. Para aplicar cada cor ao pixel físico, conecte o Voyage Core compatível.</p></div>
-                <div class="lighting-led-summary"><div><b>Identificação dos LEDs físicos</b><small>O ponto mostra a localização; a etiqueta menor informa o número do pixel na fita.</small></div><button class="ambient-inline-action" type="button" data-go="developer">ABRIR MAPEAMENTO ↗</button></div>
+                <div class="ambient-panel-heading"><div><span class="eyebrow">PERSONALIZAÇÃO POR ÁREA</span><h2>Zonas de iluminação</h2><p>Defina cores para as áreas já identificadas no Mapeamento. A posição dos LEDs é configurada somente naquela aba.</p></div><span class="panel-counter">CORES POR ÁREA</span></div>
+                <div class="ambient-area-color-section ambient-zones-clean"><div class="ambient-panel-subhead"><b>Áreas do veículo</b><small>AS ÁREAS SÓ APARECEM DEPOIS DE MAPEADAS</small></div><div class="ambient-area-color-grid" id="ledAreaColorGrid"></div></div>
+                <div class="ambient-zone-footer"><button class="ambient-inline-action" id="syncZoneColors" type="button">UNIFICAR TODAS AS CORES</button><p id="zoneFirmwareNote">As cores ficam salvas no aplicativo e serão aplicadas aos pixels associados quando o controlador compatível estiver conectado.</p></div>
+                <div class="zone-hidden-legacy" aria-hidden="true"><input id="frontZoneColor" type="color" value="#91B4D8"/><input id="rearZoneColor" type="color" value="#91B4D8"/><span id="frontZoneHex"></span><span id="rearZoneHex"></span><span id="frontZoneSwatch"></span><span id="rearZoneSwatch"></span></div>
               </section>
-
               <section class="ambient-tab-panel" id="lighting-panel-efeitos" data-light-panel="efeitos" hidden>
-                <div class="ambient-panel-heading"><div><span class="eyebrow">MOVIMENTO DA ILUMINAÇÃO</span><h2>Efeitos de luz</h2><p>Escolha como a cor se comporta no habitáculo.</p></div><span class="panel-counter">8 EFEITOS</span></div>
+                <div class="ambient-panel-heading"><div><span class="eyebrow">MOVIMENTO DA ILUMINAÇÃO</span><h2>Efeitos de luz</h2><p>Escolha como a cor se comporta no habitáculo.</p></div><span class="panel-counter">14 EFEITOS</span></div>
                 <div class="ambient-effects-grid ambient-effects-grid-expanded">
                   <button class="effect-button active" data-effect="SOLID" type="button"><span class="effect-visual effect-static"></span><b>Estático</b><small>Cor contínua</small></button>
                   <button class="effect-button" data-effect="BREATHE" type="button"><span class="effect-visual effect-breathe"></span><b>Respiração</b><small>Fade suave</small></button>
@@ -249,6 +240,12 @@ app.innerHTML = `
                   <button class="effect-button" data-effect="CASCADE" type="button"><span class="effect-visual effect-cascade"></span><b>Cascata</b><small>Fluxo sequencial suave</small></button>
                   <button class="effect-button" data-effect="TWINKLE" type="button"><span class="effect-visual effect-twinkle"></span><b>Cintilante</b><small>Pontos de brilho suaves</small></button>
                   <button class="effect-button" data-effect="RAINBOW" type="button"><span class="effect-visual effect-spectrum"></span><b>Arco-íris</b><small>Ciclo de cores</small></button>
+                  <button class="effect-button" data-effect="FRONT_BACK" type="button"><span class="effect-visual effect-front-back"></span><b>Frente para trás</b><small>Sequência pelas áreas mapeadas</small></button>
+                  <button class="effect-button" data-effect="BACK_FRONT" type="button"><span class="effect-visual effect-back-front"></span><b>Trás para frente</b><small>Sequência inversa no habitáculo</small></button>
+                  <button class="effect-button" data-effect="ALTERNATE" type="button"><span class="effect-visual effect-alternate"></span><b>Alternado</b><small>Pixels pares e ímpares</small></button>
+                  <button class="effect-button" data-effect="METEOR" type="button"><span class="effect-visual effect-meteor"></span><b>Meteor</b><small>Rastro luminoso entre os pontos</small></button>
+                  <button class="effect-button" data-effect="CROSS_ZONE" type="button"><span class="effect-visual effect-cross-zone"></span><b>Ondas por zona</b><small>Dianteira e traseira em sequência</small></button>
+                  <button class="effect-button" data-effect="COLOR_FLOW" type="button"><span class="effect-visual effect-color-flow"></span><b>Fluxo de cores</b><small>Transição cromática entre os LEDs</small></button>
                 </div>
                 <p class="ambient-effect-support-note" id="effectSupportNote">Os efeitos físicos são habilitados conforme os recursos informados pelo controlador.</p>
                 <div class="ambient-effect-speed"><div class="range-heading"><label for="speed">Velocidade do efeito</label><strong id="speedValue">45%</strong></div><input class="range premium-range" type="range" id="speed" min="1" max="100" value="45"/><div class="range-ends"><span>Gradual</span><span>Rápido</span></div></div>
