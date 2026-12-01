@@ -130,3 +130,9 @@
 .ambient-color-effect-options button{min-height:38px;padding:8px 6px;border:1px solid rgba(255,255,255,.13);border-radius:8px;background:rgba(255,255,255,.035);color:#c9d4d9;font-size:9px;letter-spacing:.5px;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
 .ambient-color-effect-options button.active{border-color:rgba(220,198,151,.65);background:rgba(220,198,151,.12);color:#f2dfb6}
 @media(max-width:560px){.ambient-color-effect-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 0.5.2 — Country Brasil and deep-blue Viagem scene artwork */
+.ambient-theme-card.theme-country:before{background-image:linear-gradient(115deg,rgba(4,9,15,.12),rgba(4,9,15,.72)),url('./home-themes/brasil-chapada.svg');background-position:center 52%;filter:saturate(1.08)}
+.ambient-theme-card.theme-travel:before{background-image:linear-gradient(115deg,rgba(4,9,15,.1),rgba(4,9,15,.7)),url('./home-themes/estrada-litoral.svg');background-position:center 50%;filter:saturate(1.25)}
+.ambient-theme-card.theme-country{--mood:#e6a84a}
+.ambient-theme-card.theme-travel{--mood:#075bff}
