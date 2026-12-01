@@ -1500,6 +1500,7 @@ renderPalette();
 renderMoodCards();
 enableHorizontalDrag($('.ambient-theme-grid'));
 renderLedLightingMarkers();
+renderLedMapping();
 render();
 $('.main-content')?.classList.add('home-active');
 render();
