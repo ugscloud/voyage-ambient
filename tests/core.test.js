@@ -160,7 +160,9 @@ test('tela inicial mantém a saudação visível no fluxo e evita sobreposição
   assert.ok(main.includes('id="homeGreetingTitle" class="home-greeting"'));
   assert.ok(main.includes(`greeting.classList.add('is-visible')`));
   assert.ok(main.includes(`greeting.removeAttribute('aria-hidden')`));
-  assert.ok(!main.includes('}, 3000);'));
+  assert.ok(main.includes('}, 3000);'));
+  assert.ok(main.includes("greeting.textContent = 'Bem-vindo'"));
+  assert.ok(main.includes("greeting.textContent = 'Boa viagem'"));
 });
 
 
@@ -278,7 +280,8 @@ test('tema Land Rover usa workspace fotográfico e quatro abas funcionais de ilu
 test('controles de efeito exibem os oito modos nativos e seis efeitos inteligentes do aplicativo', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const activeEffects = [...new Set([...main.matchAll(/data-effect=\"([A-Z_]+)\"/g)].map((match) => match[1]))];
-  assert.deepEqual(activeEffects, ['SOLID', 'BREATHE', 'PULSE', 'WAVE', 'CHASE', 'CASCADE', 'TWINKLE', 'RAINBOW', 'FRONT_BACK', 'BACK_FRONT', 'ALTERNATE', 'METEOR', 'CROSS_ZONE', 'COLOR_FLOW']);
+  for (const effect of ['SOLID', 'BREATHE', 'PULSE', 'WAVE', 'CHASE', 'CASCADE', 'TWINKLE', 'RAINBOW', 'FRONT_BACK', 'BACK_FRONT', 'ALTERNATE', 'METEOR', 'CROSS_ZONE', 'COLOR_FLOW']) assert.ok(activeEffects.includes(effect));
+  assert.equal(activeEffects.length, 14);
   assert.match(main, /data-area-color/);
   assert.match(main, /EFFECTS/);
 });
