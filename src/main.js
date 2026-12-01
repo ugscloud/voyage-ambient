@@ -862,12 +862,24 @@ function applyMood(moodId) {
 
 async function playStaticSceneEntry(sceneId) {
   const hero = $('#ambientCabinLedMarkers');
-  if (!hero) return;
-  hero.classList.remove('scene-entry-flash');
-  void hero.offsetWidth;
-  hero.dataset.sceneEntry = sceneId;
-  hero.classList.add('scene-entry-flash');
-  setTimeout(() => hero.classList.remove('scene-entry-flash'), 1050);
+  if (hero) {
+    hero.classList.remove('scene-entry-flash');
+    void hero.offsetWidth;
+    hero.dataset.sceneEntry = sceneId;
+    hero.classList.add('scene-entry-flash');
+    setTimeout(() => hero.classList.remove('scene-entry-flash'), 1050);
+  }
+  if (!state.connected || !state.powered || !state.firmwareFeatures.includes('LED_COLOR')) return;
+  const mapped = orderedMappedLeds();
+  const front = mapped.filter((led) => getLedArea(led.area).group === 'front');
+  const rear = mapped.filter((led) => getLedArea(led.area).group === 'rear');
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  for (const led of mapped) await sendCommand(makeLedColorCommand(led.index, mixHex(led.color, '#000000', .78)));
+  await pause(100);
+  for (const led of [...front, ...rear]) {
+    await sendCommand(makeLedColorCommand(led.index, led.color));
+    await pause(85);
+  }
 }
 
 async function playTravelIntro() {
