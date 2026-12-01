@@ -74,11 +74,11 @@ export const LED_SCENE_PREVIEW_POSITIONS = {
 export const getLedScenePreviewPosition = (areaId) => LED_SCENE_PREVIEW_POSITIONS[areaId] || LED_SCENE_PREVIEW_POSITIONS['center-console'];
 
 const DEFAULTS = [
-  { name: 'Lado do motorista', area: 'driver-seat', zone: 'front', x: 27, y: 34, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
-  { name: 'LED não mapeado', area: 'unassigned', zone: 'front', x: 42, y: 42, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
+  { name: 'LED não mapeado', area: 'unassigned', zone: 'front', x: 35, y: 38, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
+  { name: 'LED não mapeado', area: 'unassigned', zone: 'front', x: 42, y: 44, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
   { name: 'LED não mapeado', area: 'unassigned', zone: 'front', x: 50, y: 50, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
-  { name: 'LED não mapeado', area: 'unassigned', zone: 'front', x: 58, y: 58, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
-  { name: 'LED não mapeado', area: 'unassigned', zone: 'front', x: 66, y: 66, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
+  { name: 'LED não mapeado', area: 'unassigned', zone: 'front', x: 58, y: 56, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
+  { name: 'LED não mapeado', area: 'unassigned', zone: 'front', x: 65, y: 62, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
 ];
 
 const clamp = (value, min, max, fallback) => {
@@ -89,16 +89,21 @@ const clamp = (value, min, max, fallback) => {
 function inferArea(entry, index) {
   if (entry?.area === 'unassigned') return 'unassigned';
   if (LED_AREAS.some((area) => area.id === entry?.area)) {
-    const original = DEFAULTS[index];
-    const untouchedLegacyDefault = original && entry?.name === original.name && entry?.area === original.area && Number(entry?.x) === original.x && Number(entry?.y) === original.y;
-    return untouchedLegacyDefault ? 'unassigned' : entry.area;
+    const legacyDefaults = [
+      ['Lado do motorista', 'driver-seat', 27, 34],
+      ['Lado do passageiro', 'passenger-seat', 73, 34],
+      ['Console central', 'center-console', 50, 53],
+      ['Pés traseiros esquerdo', 'rear-left-footwell', 34, 73],
+      ['Porta-malas', 'trunk', 50, 91],
+    ];
+    const legacy = legacyDefaults[index];
+    const wasNeverConfigured = legacy && entry?.name === legacy[0] && entry?.area === legacy[1] && Number(entry?.x) === legacy[2] && Number(entry?.y) === legacy[3];
+    return wasNeverConfigured ? 'unassigned' : entry.area;
   }
-  // Migração transparente de IDs antigos e mapas que tinham apenas front/rear/trunk.
-  if (!entry?.area && (!entry?.name || /^LED não mapeado$/i.test(entry.name))) return 'unassigned';
   if (entry?.zone === 'trunk') return 'trunk';
   if (entry?.zone === 'rear') return index === 2 ? 'rear-left-seat' : 'rear-right-seat';
-  if (entry?.zone === 'front') return index === 0 ? 'driver-seat' : index === 1 ? 'passenger-seat' : 'center-console';
-  return DEFAULTS[index]?.area || 'unassigned';
+  if (entry?.zone === 'front') return 'unassigned';
+  return 'unassigned';
 }
 
 export function createDefaultLedMap() {
