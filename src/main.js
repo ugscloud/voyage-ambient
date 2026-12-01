@@ -334,14 +334,14 @@ app.innerHTML = `
             <div id="moduleList" class="dev-module-list"></div>
           </article>
           <article class="pivi-panel dev-card dev-wide led-mapping-card">
-            <div class="dev-section-heading"><div><span class="eyebrow">ILUMINAÇÃO • HARDWARE</span><h2>Editor de zonas e mapeamento dos LEDs</h2><p>Escolha o número físico do pixel, atribua sua localização e posicione o ponto no mapa técnico.</p></div><span class="count-label" id="ledFirmwareBadge">FIRMWARE LEGADO</span></div>
+            <div class="dev-section-heading"><div><span class="eyebrow">ILUMINAÇÃO • HARDWARE</span><h2>Mapeamento físico dos LEDs</h2><p>Identifique cada pixel, associe a área real de instalação e organize a sequência usada pelas cenas e efeitos.</p></div><span class="count-label" id="ledFirmwareBadge">FIRMWARE LEGADO</span></div>
             <div class="led-map-layout">
               <div class="led-map-stage" id="ledMapStage">
                 ${ledSchematicMarkup('developer')}
                 <div class="led-map-stage-label"><span>MAPEAMENTO TÉCNICO • SEM FOTOGRAFIA</span><small>ARRASTE OS PONTOS PELO DIAGRAMA</small></div>
               </div>
               <div class="led-map-side">
-                <div class="led-map-list-head"><b>LEDs reconhecidos</b><small>5 PIXELS CONECTADOS • GPIO 12</small></div>
+                <div class="led-map-list-head"><b>Pixels físicos</b><small>ORDEM ELÉTRICA FIXA • GPIO 12</small></div>
                 <div class="led-map-list" id="ledMapList"></div>
                 <div class="led-map-editor" id="ledMapEditor"></div>
               </div>
@@ -806,6 +806,7 @@ function applyEffect(effect) {
 
 function setPower(powered) {
   state.powered = powered;
+  if (!powered) stopSoftwareEffect();
   saveState(); render();
   sendCommand(`POWER=${powered ? 1 : 0}`);
 }
@@ -1062,7 +1063,7 @@ function renderLedMapping() {
 
   markers.innerHTML = leds.map((led) => `
     <button class="led-map-marker led-map-marker-${led.type} ${led.index === selectedLedIndex ? 'selected' : ''}" type="button" data-map-marker="${led.index}" aria-label="${escapeHtml(led.areaLabel)}, pixel físico LED ${led.index}" title="${escapeHtml(led.areaLabel)} • LED ${led.index}" style="left:${led.x}%;top:${led.y}%;--led-color:${led.color};--led-index:${led.index}">
-      <span class="led-marker-dot"></span><b class="led-marker-area">${escapeHtml(led.shortLabel || getLedAreaShortLabel(led.area))}</b><small class="led-marker-index">PIXEL ${led.index}</small>
+      <span class="led-marker-dot">${led.index}</span>
     </button>
   `).join('');
 
@@ -1227,6 +1228,7 @@ function handleLedMapField(event) {
   }
   if (field === 'area') renderLedMapping();
   renderLedLightingMarkers();
+  if (SOFTWARE_EFFECTS.includes(state.effect)) startSoftwareEffect(state.effect);
   renderLightingVisuals();
 }
 
