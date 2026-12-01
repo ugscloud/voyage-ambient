@@ -380,3 +380,48 @@
   .led-scan-wizard-actions { flex-direction:column; }
   .led-scan-wizard-actions button { width:100%; }
 }
+
+
+/* 0.4.1 — acabamento responsivo da Home e modo de uso no celular. */
+@media (max-width:760px) {
+  .developer-rail,
+  .developer-app-tile,
+  .editor-entry-button,
+  [data-go="developer"],
+  [data-view="developer"] { display:none !important; }
+
+  .home-hero {
+    box-sizing:border-box;
+    display:grid;
+    grid-template-rows:auto auto minmax(18px,1fr) auto auto;
+    align-content:stretch;
+    gap:0;
+    min-height:calc(100dvh - 140px);
+    height:auto;
+    overflow:hidden;
+    padding:16px 13px 12px;
+  }
+  .home-hero-topline { grid-row:1; position:relative; z-index:1; }
+  .home-welcome-wrap {
+    grid-row:2;
+    position:relative;
+    top:auto !important;
+    left:auto !important;
+    z-index:1;
+    width:max-content;
+    max-width:92%;
+    margin:clamp(30px,7vh,68px) 0 0 3px;
+    pointer-events:none;
+  }
+  .home-greeting { font-size:clamp(29px,8vw,42px); line-height:1.06; }
+  .home-hero-spacer { grid-row:3; display:block; min-height:18px; }
+  .home-hero-cards { grid-row:4; position:relative; z-index:1; margin-top:0; }
+  .home-hero-footer { grid-row:5; position:relative; z-index:1; }
+  .voyage-runtime-popup { z-index:10000 !important; position:fixed !important; inset:0 !important; box-sizing:border-box; overflow-y:auto; overscroll-behavior:contain; }
+  .voyage-runtime-popup-card { position:relative; z-index:1; width:min(94vw,560px); max-width:100%; max-height:calc(100dvh - 32px); overflow-y:auto; }
+}
+
+/* O diálogo é sempre uma camada de aplicação, acima de qualquer animação da Home. */
+.voyage-runtime-popup { z-index:10000 !important; isolation:isolate; }
+.editor-popup-overlay { z-index:10000 !important; }
+.home-welcome-wrap { z-index:1; }

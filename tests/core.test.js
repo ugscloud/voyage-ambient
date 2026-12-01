@@ -676,3 +676,15 @@ test('firmware 0.5.5 prevê sequência física na inicialização e ao conectar 
   assert.match(firmware, /pixels\.setPixelColor\(indicatorSequenceIndex, pixels\.Color\(150, 130, 92\)\)/);
   assert.match(firmware, /INDICATOR_SEQUENCE_STEP_MS = 165/);
 });
+
+test('0.4.1 mantém a Home do celular independente do editor local e prioriza pop-ups', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  const editor = await readFile(new URL('../src/editor/editor-ui.js', import.meta.url), 'utf8');
+  const responsive = await readFile(new URL('../src/themes/land-rover/responsive.css', import.meta.url), 'utf8');
+  assert.match(main, /\['developer', 'editor'\]\.includes\(view\).*matchMedia/s);
+  assert.match(editor, /function restoreLiveLayout\(\)[\s\S]*?matchMedia\('\(max-width: 760px\)'\)[\s\S]*?return;/);
+  assert.match(editor, /homeGreetingTitle[\s\S]*?aria-hidden', 'true'/);
+  assert.match(responsive, /\.voyage-runtime-popup\s*\{\s*z-index:10000 !important/);
+  assert.match(responsive, /\.developer-rail[\s\S]*?display:none !important/);
+});

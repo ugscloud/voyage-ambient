@@ -392,7 +392,7 @@ app.innerHTML = `
           <div class="settings-row"><div><b>Aplicativo de câmera</b><small id="savedCameraPackage">Identificador ainda não configurado</small></div><button class="secondary-button" data-go="camera">CONFIGURAR</button></div>
           <div class="settings-row"><div><b>Estilo visual</b><small>Land Rover • Pivi inspired</small></div><button class="secondary-button" data-go="modes">ALTERAR ESTILO</button></div>
           <div class="settings-row"><div><b>Ferramentas do proprietário</b><small>Editor visual, módulos, backups e exportação</small></div><button class="secondary-button" data-go="developer">ABRIR DESENVOLVEDOR</button></div>
-          <div class="settings-row"><div><b>Versão</b><small>Voyage Ambient • núcleo modular • v0.4.0</small></div><span class="version-mark">0.4</span></div>
+          <div class="settings-row"><div><b>Versão</b><small>Voyage Ambient • núcleo modular • v0.4.1</small></div><span class="version-mark">0.4.1</span></div>
         </article>
         <p class="small-note settings-footnote">A conexão BLE via navegador requer suporte a Web Bluetooth e HTTPS. Algumas multimídias Android exigem uma versão APK com Bluetooth nativo.</p>
       </section>
@@ -658,6 +658,11 @@ function setLightingTab(tab) {
 }
 
 function setView(view) {
+  // Em dispositivos móveis, a interface é somente de uso: evita layouts locais diferentes entre aparelhos.
+  if (['developer', 'editor'].includes(view) && window.matchMedia('(max-width: 760px)').matches) {
+    toast('O modo de edição fica disponível na versão de computador.');
+    return;
+  }
   $$('.view').forEach((section) => section.classList.toggle('active', section.id === `view-${view}`));
   $('.main-content')?.classList.toggle('home-active', view === 'home');
   $$('.rail-button').forEach((button) => button.classList.toggle('active', button.dataset.view === view));
@@ -1466,10 +1471,11 @@ function updateClock() {
   if ($('#heroGreetingTime')) $('#heroGreetingTime').textContent = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(now);
 }
 
-// A saudação aparece por três segundos e some para liberar a imagem do veículo.
+// A saudação é uma camada decorativa curta; nunca pode competir com diálogos.
 function startWelcomeSequence() {
   const greeting = $('#homeGreetingTitle');
-  if (!greeting) return;
+  if (!greeting || document.querySelector('.voyage-runtime-popup, .editor-popup-overlay')) return;
+  greeting.setAttribute('aria-hidden', 'false');
   greeting.classList.add('is-visible');
   window.setTimeout(() => {
     const current = $('#homeGreetingTitle');

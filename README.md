@@ -1,4 +1,7 @@
-# Voyage Ambient — Base modular 0.4.0
+# Voyage Ambient — Base modular 0.4.1
+
+> Manutenção visual 0.4.1: correção de sobreposição da saudação e pop-ups, Home responsiva mais previsível e remoção do modo de edição da experiência móvel. O celular passa a usar a interface distribuída no aplicativo, sem hidratar layouts locais do editor. Firmware BLE preservado.
+
 
 Esta entrega organiza o projeto web existente em uma base extensível, preservando a tela Land Rover atual e a comunicação BLE já usada pelo ESP32-S3.
 
