@@ -865,9 +865,9 @@ async function playConnectionWelcome() {
   for (const group of [front, rear]) {
     if (!group.length) continue;
     for (const led of group) await sendCommand(makeLedColorCommand(led.index, mixHex(led.color, warm, .42)));
-    await pause(240);
+    await pause(320);
     for (const led of group) await sendCommand(makeLedColorCommand(led.index, led.color));
-    await pause(180);
+    await pause(260);
   }
 }
 
