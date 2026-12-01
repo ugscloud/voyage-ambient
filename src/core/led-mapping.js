@@ -118,7 +118,7 @@ export function normalizeLedEntry(entry, index) {
   return {
     id: `led-${index + 1}`,
     index: index + 1,
-    name: area === 'unassigned' ? 'LED não mapeado' : String(entry?.name || areaInfo.label || fallback.name).trim().slice(0, 32) || areaInfo.label,
+    name: area === 'unassigned' && (!entry?.name || ['Lado do motorista', 'Lado do passageiro', 'Console central', 'Pés traseiros esquerdo', 'Porta-malas'].includes(entry.name)) ? 'LED não mapeado' : String(entry?.name || areaInfo.label || fallback.name).trim().slice(0, 32) || areaInfo.label,
     area,
     areaLabel: areaInfo.label,
     shortLabel: areaInfo.shortLabel,
