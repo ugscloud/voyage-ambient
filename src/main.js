@@ -35,14 +35,16 @@ let softwareEffectToken = 0;
 let softwareEffectBusy = false;
 
 const MOODS = [
-  { id: 'flora', name: 'FLORA', subtitle: 'Verde natural e sereno', color: '#37D67A', frontColor: '#36D67A', rearColor: '#83F0A9', brightness: 68, speed: 12, effect: 'SOLID' },
-  { id: 'sport', name: 'SPORT', subtitle: 'Vermelho intenso', color: '#FF0000', frontColor: '#FF0000', rearColor: '#D90018', brightness: 88, speed: 25, effect: 'SOLID' },
-  { id: 'sport-pulse', name: 'SPORT PULSE', subtitle: 'Pulso vermelho suave', color: '#FF1A1A', frontColor: '#FF1A1A', rearColor: '#980018', brightness: 82, speed: 20, effect: 'PULSE' },
-  { id: 'moonlight', name: 'MOONLIGHT', subtitle: 'Azul frio e sofisticado', color: '#91B4D8', frontColor: '#91B4D8', rearColor: '#517CB2', brightness: 62, speed: 16, effect: 'SOLID' },
-  { id: 'ocean', name: 'OCEAN', subtitle: 'Azul oceânico', color: '#00BBD4', frontColor: '#00BBD4', rearColor: '#007F9F', brightness: 70, speed: 14, effect: 'WAVE' },
-  { id: 'aurora', name: 'AURORA', subtitle: 'Ciclo cromático imersivo', color: '#8E5BFF', frontColor: '#8E5BFF', rearColor: '#13C6D8', brightness: 66, speed: 8, effect: 'RAINBOW' },
-  { id: 'sunset', name: 'SUNSET', subtitle: 'Âmbar e pôr do sol', color: '#FF8A42', frontColor: '#FF8A42', rearColor: '#FFC16C', brightness: 66, speed: 9, effect: 'BREATHE' },
-  { id: 'relax', name: 'RELAX', subtitle: 'Branco quente e conforto', color: '#FFD6A0', frontColor: '#FFD6A0', rearColor: '#F4E4CD', brightness: 48, speed: 7, effect: 'BREATHE' },
+  { id: 'flora', name: 'FLORA', subtitle: 'Verde natural e sereno', color: '#37D67A', frontColor: '#36D67A', rearColor: '#83F0A9', brightness: 58, speed: 5, effect: 'SOLID' },
+  { id: 'sport', name: 'SPORT', subtitle: 'Vermelho intenso', color: '#FF0000', frontColor: '#FF0000', rearColor: '#D90018', brightness: 72, speed: 9, effect: 'SOLID' },
+  { id: 'sport-pulse', name: 'SPORT PULSE', subtitle: 'Pulso vermelho discreto', color: '#FF1A1A', frontColor: '#FF1A1A', rearColor: '#980018', brightness: 68, speed: 5, effect: 'PULSE' },
+  { id: 'moonlight', name: 'MOONLIGHT', subtitle: 'Azul frio e sofisticado', color: '#91B4D8', frontColor: '#91B4D8', rearColor: '#517CB2', brightness: 55, speed: 4, effect: 'SOLID' },
+  { id: 'ocean', name: 'OCEAN', subtitle: 'Azul oceânico e tranquilo', color: '#00BBD4', frontColor: '#00BBD4', rearColor: '#007F9F', brightness: 58, speed: 4, effect: 'WAVE' },
+  { id: 'aurora', name: 'AURORA', subtitle: 'Cores que fluem lentamente', color: '#8E5BFF', frontColor: '#8E5BFF', rearColor: '#13C6D8', brightness: 54, speed: 3, effect: 'COLOR_FLOW' },
+  { id: 'sunset', name: 'SUNSET', subtitle: 'Âmbar e pôr do sol', color: '#FF8A42', frontColor: '#FF8A42', rearColor: '#FFC16C', brightness: 54, speed: 3, effect: 'BREATHE' },
+  { id: 'relax', name: 'RELAX', subtitle: 'Branco quente e conforto', color: '#FFD6A0', frontColor: '#FFD6A0', rearColor: '#F4E4CD', brightness: 42, speed: 2, effect: 'BREATHE' },
+  { id: 'country', name: 'COUNTRY', subtitle: 'Âmbar de estrada e madeira', color: '#D9A568', frontColor: '#D9A568', rearColor: '#9B6948', brightness: 48, speed: 2, effect: 'BREATHE' },
+  { id: 'travel', name: 'VIAGEM', subtitle: 'Azul suave para longos trajetos', color: '#78AFC4', frontColor: '#78AFC4', rearColor: '#426E91', brightness: 46, speed: 3, effect: 'CROSS_ZONE' },
 ];
 
 function loadSavedState() {
@@ -132,7 +134,7 @@ app.innerHTML = `
           <div class="home-hero-shade"></div>
           <div class="home-hero-topline">
             <div class="home-hero-brand"><span class="home-brand-mark">V</span><span><b>VOYAGE AMBIENT</b><small>PIVI-INSPIRED • VOYAGE AMBIENT</small></span></div>
-            <div class="home-hero-weather"><span>HORA DO VEÍCULO</span><b id="heroGreetingTime">—</b></div>
+            <div class="home-top-actions"><div class="home-hero-weather"><span>HORA DO VEÍCULO</span><b id="heroGreetingTime">—</b></div><div class="home-menu-wrap"><button class="home-menu-trigger" id="homeMenuTrigger" type="button" aria-expanded="false" aria-controls="homeMenuPanel">☰ <span>MENU</span></button><div class="home-menu-panel" id="homeMenuPanel" hidden><span>ESTILO DA TELA INICIAL</span><button type="button" data-home-menu-style="1" class="active">Menu 1 · Clássico</button><button type="button" data-home-menu-style="2">Menu 2 · Lounge</button><button type="button" data-home-menu-style="3">Menu 3 · Minimal</button><button type="button" data-home-menu-style="4">Menu 4 · Night drive</button></div></div></div>
           </div>
           <div class="home-welcome-wrap">
             <div class="home-welcome-rule"></div>
@@ -188,9 +190,9 @@ app.innerHTML = `
           <nav class="ambient-tabs" aria-label="Controles de iluminação">
             <button class="ambient-tab active" type="button" data-light-tab="ambiente"><span>◈</span>Ambiente</button>
             <button class="ambient-tab" type="button" data-light-tab="cor"><span>◉</span>Cor personalizada</button>
-            <button class="ambient-tab" type="button" data-light-tab="zonas"><span>⌗</span>Zonas</button>
             <button class="ambient-tab" type="button" data-light-tab="efeitos"><span>∿</span>Efeitos</button>
             <button class="ambient-tab" type="button" data-light-tab="mapeamento"><span>⌖</span>Mapeamento</button>
+            <button class="ambient-tab" type="button" data-light-tab="zonas"><span>⌗</span>Zonas</button>
           </nav>
 
           <div class="ambient-workspace">
@@ -208,7 +210,7 @@ app.innerHTML = `
 
             <div class="ambient-control-panel">
               <section class="ambient-tab-panel active" id="lighting-panel-ambiente" data-light-panel="ambiente">
-                <div class="ambient-panel-heading"><div><span class="eyebrow">CENAS PREDEFINIDAS</span><h2>Temas de ambiente</h2><p>Selecione uma atmosfera pronta para o habitáculo.</p></div><span class="panel-counter">08 CENAS</span></div>
+                <div class="ambient-panel-heading"><div><span class="eyebrow">CENAS PREDEFINIDAS</span><h2>Temas de ambiente</h2><p>Selecione uma atmosfera pronta para o habitáculo.</p></div><span class="panel-counter">10 CENAS</span></div>
                 <div class="ambient-theme-grid">
                   <button class="ambient-theme-card theme-flora" data-mood="flora" type="button"><span class="theme-card-art"></span><span class="theme-card-copy"><b>Flora</b><small>Natural e sereno</small></span><i>↗</i></button>
                   <button class="ambient-theme-card theme-sport" data-mood="sport" type="button"><span class="theme-card-art"></span><span class="theme-card-copy"><b>Sport</b><small>Vermelho intenso</small></span><i>↗</i></button>
@@ -218,6 +220,8 @@ app.innerHTML = `
                   <button class="ambient-theme-card theme-aurora" data-mood="aurora" type="button"><span class="theme-card-art"></span><span class="theme-card-copy"><b>Aurora</b><small>Ciclo imersivo</small></span><i>↗</i></button>
                   <button class="ambient-theme-card theme-sunset" data-mood="sunset" type="button"><span class="theme-card-art"></span><span class="theme-card-copy"><b>Sunset</b><small>Âmbar acolhedor</small></span><i>↗</i></button>
                   <button class="ambient-theme-card theme-relax" data-mood="relax" type="button"><span class="theme-card-art"></span><span class="theme-card-copy"><b>Relax</b><small>Conforto suave</small></span><i>↗</i></button>
+                  <button class="ambient-theme-card theme-country" data-mood="country" type="button"><span class="theme-card-art"></span><span class="theme-card-copy"><b>Country</b><small>Âmbar de estrada</small></span><i>↗</i></button>
+                  <button class="ambient-theme-card theme-travel" data-mood="travel" type="button"><span class="theme-card-art"></span><span class="theme-card-copy"><b>Viagem</b><small>Longos trajetos</small></span><i>↗</i></button>
                 </div>
                 <div class="ambient-selected-scene"><span class="selected-scene-swatch" id="selectedColorChip"></span><div><small>AMBIENTE SELECIONADO</small><b id="selectedColorName">Moonlight</b><em id="selectedHex">#91B4D8</em></div><button type="button" class="ambient-inline-action" data-light-tab="cor">PERSONALIZAR COR <span>→</span></button></div>
               </section>
@@ -226,6 +230,7 @@ app.innerHTML = `
                 <div class="ambient-panel-heading"><div><span class="eyebrow">PALETA DE ILUMINAÇÃO</span><h2>Escolha sua cor</h2><p>30 tons de referência e seleção livre.</p></div><span class="panel-counter">RGB</span></div>
                 <div class="ambient-color-selector"><div class="ambient-color-preview" id="ambientColorPreview"><span id="ambientColorCore"></span></div><div class="ambient-color-picker-copy"><small>COR PRINCIPAL</small><b id="ambientColorName">Moonlight</b><strong id="ambientColorHex">#91B4D8</strong><label class="ambient-color-input-wrap" for="colorPicker"><span>ABRIR SELETOR COMPLETO</span><input id="colorPicker" type="color" value="#91B4D8" aria-label="Selecionar qualquer cor" /></label></div></div>
                 <div class="ambient-quick-colors"><div class="ambient-panel-subhead"><b>Cores rápidas</b><small>SELECIONE UM TOM</small></div><div class="color-palette color-palette-premium" id="colorPalette"></div></div>
+                <div class="ambient-color-effects"><div class="ambient-panel-subhead"><b>Efeito da cor personalizada</b><small>ESCOLHA UMA ANIMAÇÃO SUAVE</small></div><div class="ambient-color-effect-options"><button type="button" data-effect="SOLID">Fixa</button><button type="button" data-effect="BREATHE">Respiração</button><button type="button" data-effect="COLOR_FLOW">Fluxo</button><button type="button" data-effect="FRONT_BACK">Sequência</button></div></div>
               </section>
 
               <section class="ambient-tab-panel" id="lighting-panel-zonas" data-light-panel="zonas" hidden>
@@ -235,7 +240,7 @@ app.innerHTML = `
                 <div class="zone-hidden-legacy" aria-hidden="true"><input id="frontZoneColor" type="color" value="#91B4D8"/><input id="rearZoneColor" type="color" value="#91B4D8"/><span id="frontZoneHex"></span><span id="rearZoneHex"></span><span id="frontZoneSwatch"></span><span id="rearZoneSwatch"></span></div>
               </section>
               <section class="ambient-tab-panel" id="lighting-panel-efeitos" data-light-panel="efeitos" hidden>
-                <div class="ambient-panel-heading"><div><span class="eyebrow">MOVIMENTO DA ILUMINAÇÃO</span><h2>Efeitos de luz</h2><p>Escolha como a cor se comporta no habitáculo.</p></div><span class="panel-counter">14 EFEITOS</span></div>
+                <div class="ambient-panel-heading"><div><span class="eyebrow">MOVIMENTO DA ILUMINAÇÃO</span><h2>Efeitos de luz</h2><p>Escolha como a cor se comporta no habitáculo.</p></div><span class="panel-counter">14 EFEITOS • MOVIMENTO SUAVE</span></div>
                 <div class="ambient-effects-grid ambient-effects-grid-expanded">
                   <button class="effect-button active" data-effect="SOLID" type="button"><span class="effect-visual effect-static"></span><b>Estático</b><small>Cor contínua</small></button>
                   <button class="effect-button" data-effect="BREATHE" type="button"><span class="effect-visual effect-breathe"></span><b>Respiração</b><small>Fade suave</small></button>
@@ -604,7 +609,7 @@ function render() {
       ? `Voyage Core ${state.firmwareVersion}: cores individuais por pixel ativas. Cada área usa os LEDs associados no mapeamento.`
       : 'As cores e posições ficam salvas no aplicativo. Para aplicar cores individuais e mapear os pixels, conecte um Voyage Core com suporte a LED_COLOR e LED_SCAN.';
   }
-  if ($('#effectSupportNote')) $('#effectSupportNote').textContent = state.connected && state.firmwareFeatures.includes('LED_COLOR') ? '14 efeitos: 8 nativos e 6 sequências inteligentes que seguem as áreas e posições definidas no Mapeamento.' : '14 efeitos disponíveis na interface. As 6 sequências inteligentes por pixel exigem controlador conectado com LED_COLOR e pelo menos dois LEDs mapeados.';
+  if ($('#effectSupportNote')) $('#effectSupportNote').textContent = state.connected && state.firmwareFeatures.includes('LED_COLOR') ? '14 efeitos com cadência suave. As sequências inteligentes respeitam a posição e as áreas definidas no Mapeamento.' : '14 efeitos disponíveis. As sequências por pixel exigem controlador conectado com LED_COLOR e LEDs mapeados. Use o controle de velocidade para ajustar o ritmo.';
   if ($('#ledAreaColorGrid') && document.activeElement?.dataset?.areaColor === undefined) renderLedAreaControls();
   if ($('#homeBrightness')) $('#homeBrightness').textContent = `${state.brightness}%`;
   if ($('#homePowerText')) $('#homePowerText').textContent = state.powered ? 'ILUMINAÇÃO PRONTA' : 'SISTEMA DESLIGADO';
@@ -642,7 +647,7 @@ function render() {
   $('#footerConnection').textContent = state.connected ? 'CONTROLADOR CONECTADO' : 'CONTROLADOR NÃO CONECTADO';
   $('#savedCameraPackage').textContent = state.cameraPackage || 'Identificador ainda não configurado';
   $('#cameraPackage').value = state.cameraPackage;
-  $$('.effect-button').forEach((button) => button.classList.toggle('active', button.dataset.effect === state.effect));
+  $('[data-effect]').forEach((button) => button.classList.toggle('active', button.dataset.effect === state.effect));
   $$('.color-choice').forEach((button) => button.classList.toggle('selected', button.dataset.color.toLowerCase() === color.toLowerCase()));
   renderLedLightingMarkers();
   renderLightingVisuals();
@@ -689,7 +694,7 @@ function sendCommand(command) {
   });
 }
 
-async function sendCurrentState() {
+async function sendCurrentState({ startEffects = true } = {}) {
   const [r, g, b] = hexToRgb(state.color);
   await sendCommand(`POWER=${state.powered ? 1 : 0}`);
   await sendCommand(`COLOR=${r},${g},${b}`);
@@ -701,23 +706,29 @@ async function sendCurrentState() {
   if (state.firmwareFeatures.includes('LED_COLOR')) {
     for (const item of normalizeLedMap(state.ledMap).filter((led) => led.area !== 'unassigned')) await sendCommand(makeLedColorCommand(item.index, item.color));
   }
-  if (SOFTWARE_EFFECTS.includes(state.effect)) startSoftwareEffect(state.effect);
+  if (startEffects && SOFTWARE_EFFECTS.includes(state.effect)) startSoftwareEffect(state.effect);
 }
 
 function setColor(color, name = colorName(color)) {
-  state.color = color.toLowerCase();
-  state.profile = name.toUpperCase();
-  if (state.zones.linked) {
-    state.zones = { ...state.zones, front: state.color, rear: state.color };
-    state.areaColors = Object.fromEntries(LED_AREAS.map((area) => [area.id, state.color]));
-    state.ledMap = normalizeLedMap(state.ledMap).map((item) => ({ ...item, color: state.color }));
+  const nextColor = color.toLowerCase();
+  const changed = nextColor !== state.color;
+  if (changed) {
+    stopSoftwareEffect();
+    state.effect = 'SOLID';
+    state.sceneId = 'custom';
+    state.profile = 'PERSONALIZADO';
   }
+  state.color = nextColor;
+  state.profile = 'PERSONALIZADO';
+  state.sceneId = 'custom';
+  state.zones = { ...state.zones, front: state.color, rear: state.color, linked: true };
+  state.areaColors = Object.fromEntries(LED_AREAS.map((area) => [area.id, state.color]));
+  state.ledMap = normalizeLedMap(state.ledMap).map((item) => ({ ...item, color: state.color }));
   saveState(); render();
-  if (state.zones.linked) {
-    const [r, g, b] = hexToRgb(state.color);
-    sendCommand(`COLOR=${r},${g},${b}`);
-  }
-  if (state.firmwareFeatures.includes('LED_COLOR')) state.ledMap.forEach((item) => sendCommand(makeLedColorCommand(item.index, item.color)));
+  if (changed) sendCommand('EFFECT=SOLID');
+  const [r, g, b] = hexToRgb(state.color);
+  sendCommand(`COLOR=${r},${g},${b}`);
+  if (state.connected && state.firmwareFeatures.includes('LED_COLOR')) state.ledMap.forEach((item) => sendCommand(makeLedColorCommand(item.index, item.color)));
 }
 
 function setZoneColor(zone, color) {
@@ -789,14 +800,19 @@ function startSoftwareEffect(effect) {
     } finally { softwareEffectBusy = false; }
   };
   tick();
-  softwareEffectTimer = setInterval(tick, Math.max(260, 1100 - state.speed * 8));
+  const intervalMs = Math.max(2000, 6200 - state.speed * 42);
+  softwareEffectTimer = setInterval(tick, intervalMs);
 }
 function applyEffect(effect) {
   const software = SOFTWARE_EFFECTS.includes(effect);
   const advanced = ['PULSE', 'WAVE', 'CHASE', 'CASCADE', 'TWINKLE'].includes(effect);
   if (advanced && state.connected && !state.firmwareFeatures.includes('EFFECTS')) { toast('O controlador conectado não anunciou suporte a efeitos nativos avançados.'); return; }
   stopSoftwareEffect();
-  state.effect = effect; saveState(); render();
+  state.effect = effect;
+  if (effect === 'SOLID' || effect === 'BREATHE' || effect === 'COLOR_FLOW' || SOFTWARE_EFFECTS.includes(effect)) {
+    if (state.profile !== 'PERSONALIZADO') { state.profile = 'PERSONALIZADO'; state.sceneId = 'custom'; }
+  }
+  saveState(); render();
   if (software) { sendCommand('EFFECT=SOLID'); startSoftwareEffect(effect); }
   else {
     if (state.connected && state.firmwareFeatures.includes('LED_COLOR')) normalizeLedMap(state.ledMap).filter((led) => led.area !== 'unassigned').forEach((led) => sendCommand(makeLedColorCommand(led.index, led.color)));
@@ -838,6 +854,23 @@ function applyMood(moodId) {
   toast(`Cena ${mood.name} aplicada.`);
 }
 
+async function playConnectionWelcome() {
+  if (!state.connected || !state.firmwareFeatures.includes('LED_COLOR')) return;
+  stopSoftwareEffect();
+  const mapped = normalizeLedMap(state.ledMap).filter((led) => led.area !== 'unassigned');
+  const front = mapped.filter((led) => getLedArea(led.area).group === 'front');
+  const rear = mapped.filter((led) => getLedArea(led.area).group === 'rear');
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const warm = '#F5E4C5';
+  for (const group of [front, rear]) {
+    if (!group.length) continue;
+    for (const led of group) await sendCommand(makeLedColorCommand(led.index, mixHex(led.color, warm, .42)));
+    await pause(240);
+    for (const led of group) await sendCommand(makeLedColorCommand(led.index, led.color));
+    await pause(180);
+  }
+}
+
 async function connectBluetooth() {
   try {
     toast('Procurando o controlador Voyage Ambient…');
@@ -848,7 +881,12 @@ async function connectBluetooth() {
     renderLedMapping();
     updateLedFirmwareStatus();
     if (!info) toast('ESP32 conectado, mas não respondeu ao INFO. Toque em VERIFICAR FIRMWARE para tentar novamente.');
-    else toast(`ESP32 conectado: Voyage Core ${state.firmwareVersion}, ${state.firmwareLedCount} pixels.`);
+    else {
+      await sendCurrentState({ startEffects: false });
+      await playConnectionWelcome();
+      if (SOFTWARE_EFFECTS.includes(state.effect) && state.powered) startSoftwareEffect(state.effect);
+      toast(`ESP32 conectado: Voyage Core ${state.firmwareVersion}. Boas-vindas ativadas.`);
+    }
   } catch (error) {
     state.connected = false;
     state.firmwareFeatures = []; state.firmwareVersion = 'Não identificado';
@@ -1485,16 +1523,18 @@ function renderMoodCards() {
 $$('[data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
 $$('[data-light-tab]').forEach((button) => button.addEventListener('click', () => setLightingTab(button.dataset.lightTab)));
 setLightingTab('ambiente');
-$$('[data-go]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.go)));
+$('[data-go]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.go)));
+$('#homeMenuTrigger')?.addEventListener('click', () => { const panel = $('#homeMenuPanel'); const open = panel.hidden; panel.hidden = !open; $('#homeMenuTrigger').setAttribute('aria-expanded', String(open)); });
+$('[data-home-menu-style]').forEach((button) => button.addEventListener('click', () => { const style = button.dataset.homeMenuStyle; $('#view-home .home-hero')?.setAttribute('data-menu-style', style); $('[data-home-menu-style]').forEach((item) => item.classList.toggle('active', item === button)); $('#homeMenuPanel').hidden = true; $('#homeMenuTrigger').setAttribute('aria-expanded', 'false'); }));
 $('#lightingPower').addEventListener('click', () => setPower(!state.powered));
 $('#brightness').addEventListener('input', (event) => { state.brightness = Number(event.target.value); saveState(); render(); sendCommand(`BRIGHTNESS=${state.brightness}`); });
-$('#speed').addEventListener('input', (event) => { state.speed = Number(event.target.value); saveState(); render(); sendCommand(`SPEED=${state.speed}`); });
+$('#speed').addEventListener('input', (event) => { state.speed = Number(event.target.value); saveState(); render(); sendCommand(`SPEED=${state.speed}`); if (SOFTWARE_EFFECTS.includes(state.effect)) startSoftwareEffect(state.effect); });
 $('#colorPicker').addEventListener('input', (event) => setColor(event.target.value));
 $('#frontZoneColor').addEventListener('input', (event) => setZoneColor('front', event.target.value));
 $('#rearZoneColor').addEventListener('input', (event) => setZoneColor('rear', event.target.value));
 $('#syncZoneColors').addEventListener('click', () => { state.zones = { ...state.zones, front: state.color, rear: state.color, linked: true }; state.areaColors = Object.fromEntries(LED_AREAS.map((area) => [area.id, state.color])); state.ledMap = normalizeLedMap(state.ledMap).map((item) => ({ ...item, color: state.color })); saveState(); render(); renderLedAreaControls(); if (state.firmwareFeatures.includes('LED_COLOR')) state.ledMap.forEach((item) => sendCommand(makeLedColorCommand(item.index, item.color))); toast('Todas as áreas foram sincronizadas.'); });
 $('#ledAreaColorGrid').addEventListener('change', (event) => { const input = event.target.closest('[data-area-color]'); if (input) setAreaColor(input.dataset.areaColor, input.value); });
-$$('.effect-button').forEach((button) => button.addEventListener('click', () => applyEffect(button.dataset.effect)));
+$('[data-effect]').forEach((button) => button.addEventListener('click', () => applyEffect(button.dataset.effect)));
 $$('[data-mood]').forEach((button) => button.addEventListener('click', () => applyMood(button.dataset.mood)));
 $('#connectButton').addEventListener('click', connectBluetooth);
 $('#disconnectButton').addEventListener('click', disconnectBluetooth);
@@ -1546,8 +1586,10 @@ function updateClock() {
 function startWelcomeSequence() {
   const greeting = $('#homeGreetingTitle');
   if (!greeting) return;
+  greeting.textContent = 'Bem-vindo';
   greeting.classList.add('is-visible');
   greeting.removeAttribute('aria-hidden');
+  setTimeout(() => { if (greeting.isConnected) greeting.textContent = 'Boa viagem'; }, 3000);
 }
 
 
