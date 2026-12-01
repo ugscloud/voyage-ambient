@@ -43,8 +43,8 @@ const MOODS = [
   { id: 'aurora', name: 'AURORA', subtitle: 'Cores que fluem lentamente', color: '#8E5BFF', frontColor: '#8E5BFF', rearColor: '#13C6D8', brightness: 54, speed: 3, effect: 'COLOR_FLOW' },
   { id: 'sunset', name: 'SUNSET', subtitle: 'Âmbar e pôr do sol', color: '#FF8A42', frontColor: '#FF8A42', rearColor: '#FFC16C', brightness: 54, speed: 3, effect: 'BREATHE' },
   { id: 'relax', name: 'RELAX', subtitle: 'Branco quente e conforto', color: '#FFD6A0', frontColor: '#FFD6A0', rearColor: '#F4E4CD', brightness: 42, speed: 2, effect: 'BREATHE' },
-  { id: 'country', name: 'COUNTRY', subtitle: 'Âmbar de estrada e madeira', color: '#D9A568', frontColor: '#D9A568', rearColor: '#9B6948', brightness: 48, speed: 2, effect: 'BREATHE' },
-  { id: 'travel', name: 'VIAGEM', subtitle: 'Azul suave para longos trajetos', color: '#78AFC4', frontColor: '#78AFC4', rearColor: '#426E91', brightness: 46, speed: 3, effect: 'CROSS_ZONE' },
+  { id: 'country', name: 'COUNTRY BRASIL', subtitle: 'Dourado do cerrado e terra quente', color: '#E6A84A', frontColor: '#E6A84A', rearColor: '#A65D32', brightness: 50, speed: 2, effect: 'SOLID' },
+  { id: 'travel', name: 'VIAGEM', subtitle: 'Azul profundo de presença', color: '#064BDB', frontColor: '#075BFF', rearColor: '#031F8F', brightness: 56, speed: 3, effect: 'SOLID' },
 ];
 
 function loadSavedState() {
@@ -134,7 +134,7 @@ app.innerHTML = `
           <div class="home-hero-shade"></div>
           <div class="home-hero-topline">
             <div class="home-hero-brand"><span class="home-brand-mark">V</span><span><b>VOYAGE AMBIENT</b><small>PIVI-INSPIRED • VOYAGE AMBIENT</small></span></div>
-            <div class="home-top-actions"><div class="home-hero-weather"><span>HORA DO VEÍCULO</span><b id="heroGreetingTime">—</b></div><div class="home-menu-wrap"><button class="home-menu-trigger" id="homeMenuTrigger" type="button" aria-expanded="false" aria-controls="homeMenuPanel">☰ <span>MENU</span></button><div class="home-menu-panel" id="homeMenuPanel" hidden><span>ESTILO DA TELA INICIAL</span><button type="button" data-home-menu-style="1" class="active">Menu 1 · Clássico</button><button type="button" data-home-menu-style="2">Menu 2 · Lounge</button><button type="button" data-home-menu-style="3">Menu 3 · Minimal</button><button type="button" data-home-menu-style="4">Menu 4 · Night drive</button></div></div></div>
+            <div class="home-top-actions"><div class="home-hero-weather"><span>HORA DO VEÍCULO</span><b id="heroGreetingTime">—</b></div><div class="home-menu-wrap"><button class="home-menu-trigger" id="homeMenuTrigger" type="button" aria-expanded="false" aria-controls="homeMenuPanel">☰ <span>MENU</span></button><div class="home-menu-panel" id="homeMenuPanel" hidden><span>TEMA E IMAGEM DE FUNDO</span><button type="button" data-home-menu-style="1" class="active">Brasil · Cerrado</button><button type="button" data-home-menu-style="2">Brasil · Litoral</button><button type="button" data-home-menu-style="3">Brasil · Cidade</button><button type="button" data-home-menu-style="4">Brasil · Cachoeira</button></div></div></div>
           </div>
           <div class="home-welcome-wrap">
             <div class="home-welcome-rule"></div>
@@ -709,7 +709,7 @@ async function sendCurrentState({ startEffects = true } = {}) {
   if (startEffects && SOFTWARE_EFFECTS.includes(state.effect)) startSoftwareEffect(state.effect);
 }
 
-function setColor(color, name = colorName(color)) {
+async function setColor(color, name = colorName(color)) {
   const nextColor = color.toLowerCase();
   const changed = nextColor !== state.color;
   if (changed) {
@@ -725,10 +725,10 @@ function setColor(color, name = colorName(color)) {
   state.areaColors = Object.fromEntries(LED_AREAS.map((area) => [area.id, state.color]));
   state.ledMap = normalizeLedMap(state.ledMap).map((item) => ({ ...item, color: state.color }));
   saveState(); render();
-  if (changed) sendCommand('EFFECT=SOLID');
+  if (changed) await sendCommand('EFFECT=SOLID');
   const [r, g, b] = hexToRgb(state.color);
-  sendCommand(`COLOR=${r},${g},${b}`);
-  if (state.connected && state.firmwareFeatures.includes('LED_COLOR')) state.ledMap.forEach((item) => sendCommand(makeLedColorCommand(item.index, item.color)));
+  // COLOR define a cor final no controlador; não despejar LC por pixel a cada ajuste do seletor.
+  await sendCommand(`COLOR=${r},${g},${b}`);
 }
 
 function setZoneColor(zone, color) {
@@ -850,8 +850,44 @@ function applyMood(moodId) {
   renderLedAreaControls();
   renderLedMapping();
   $$('[data-mood]').forEach((button) => button.classList.toggle('active', button.dataset.mood === moodId));
-  sendCurrentState();
+  if (moodId === 'travel') {
+    state.effect = 'SOLID';
+    sendCurrentState({ startEffects: false }).then(() => playTravelIntro());
+  } else {
+    sendCurrentState();
+    if (['sport', 'moonlight', 'country', 'flora'].includes(moodId)) playStaticSceneEntry(moodId);
+  }
   toast(`Cena ${mood.name} aplicada.`);
+}
+
+async function playStaticSceneEntry(sceneId) {
+  const hero = $('#ambientCabinLedMarkers');
+  if (!hero) return;
+  hero.classList.remove('scene-entry-flash');
+  void hero.offsetWidth;
+  hero.dataset.sceneEntry = sceneId;
+  hero.classList.add('scene-entry-flash');
+  setTimeout(() => hero.classList.remove('scene-entry-flash'), 1050);
+}
+
+async function playTravelIntro() {
+  if (!state.connected || !state.powered || !state.firmwareFeatures.includes('LED_COLOR')) {
+    playStaticSceneEntry('travel');
+    return;
+  }
+  const mapped = orderedMappedLeds();
+  const front = mapped.filter((led) => getLedArea(led.area).group === 'front');
+  const rear = mapped.filter((led) => getLedArea(led.area).group === 'rear');
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const blue = '#075BFF';
+  const dark = '#031F8F';
+  for (const led of [...front, ...rear]) await sendCommand(makeLedColorCommand(led.index, dark));
+  await pause(140);
+  for (const led of front) { await sendCommand(makeLedColorCommand(led.index, blue)); await pause(110); }
+  await pause(180);
+  for (const led of rear) { await sendCommand(makeLedColorCommand(led.index, blue)); await pause(110); }
+  await pause(420);
+  for (const led of mapped) await sendCommand(makeLedColorCommand(led.index, led.color));
 }
 
 async function playConnectionWelcome() {
@@ -861,7 +897,7 @@ async function playConnectionWelcome() {
   const front = mapped.filter((led) => getLedArea(led.area).group === 'front');
   const rear = mapped.filter((led) => getLedArea(led.area).group === 'rear');
   const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const warm = '#F5E4C5';
+  const warm = '#D8C397';
   for (const group of [front, rear]) {
     if (!group.length) continue;
     for (const led of group) await sendCommand(makeLedColorCommand(led.index, mixHex(led.color, warm, .42)));
@@ -1525,11 +1561,13 @@ $$('[data-light-tab]').forEach((button) => button.addEventListener('click', () =
 setLightingTab('ambiente');
 $$('[data-go]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.go)));
 $('#homeMenuTrigger')?.addEventListener('click', () => { const panel = $('#homeMenuPanel'); const open = panel.hidden; panel.hidden = !open; $('#homeMenuTrigger').setAttribute('aria-expanded', String(open)); });
-$$('[data-home-menu-style]').forEach((button) => button.addEventListener('click', () => { const style = button.dataset.homeMenuStyle; $('#view-home .home-hero')?.setAttribute('data-menu-style', style); $$('[data-home-menu-style]').forEach((item) => item.classList.toggle('active', item === button)); $('#homeMenuPanel').hidden = true; $('#homeMenuTrigger').setAttribute('aria-expanded', 'false'); }));
+const savedHomeTheme = localStorage.getItem('voyage-home-theme') || '1';
+$('#view-home .home-hero')?.setAttribute('data-menu-style', savedHomeTheme);
+$('[data-home-menu-style]').forEach((button) => { button.classList.toggle('active', button.dataset.homeMenuStyle === savedHomeTheme); button.addEventListener('click', () => { const style = button.dataset.homeMenuStyle; $('#view-home .home-hero')?.setAttribute('data-menu-style', style); localStorage.setItem('voyage-home-theme', style); $('[data-home-menu-style]').forEach((item) => item.classList.toggle('active', item === button)); $('#homeMenuPanel').hidden = true; $('#homeMenuTrigger').setAttribute('aria-expanded', 'false'); }); });
 $('#lightingPower').addEventListener('click', () => setPower(!state.powered));
 $('#brightness').addEventListener('input', (event) => { state.brightness = Number(event.target.value); saveState(); render(); sendCommand(`BRIGHTNESS=${state.brightness}`); });
 $('#speed').addEventListener('input', (event) => { state.speed = Number(event.target.value); saveState(); render(); sendCommand(`SPEED=${state.speed}`); if (SOFTWARE_EFFECTS.includes(state.effect)) startSoftwareEffect(state.effect); });
-$('#colorPicker').addEventListener('input', (event) => setColor(event.target.value));
+$('#colorPicker').addEventListener('change', (event) => setColor(event.target.value));
 $('#frontZoneColor').addEventListener('input', (event) => setZoneColor('front', event.target.value));
 $('#rearZoneColor').addEventListener('input', (event) => setZoneColor('rear', event.target.value));
 $('#syncZoneColors').addEventListener('click', () => { state.zones = { ...state.zones, front: state.color, rear: state.color, linked: true }; state.areaColors = Object.fromEntries(LED_AREAS.map((area) => [area.id, state.color])); state.ledMap = normalizeLedMap(state.ledMap).map((item) => ({ ...item, color: state.color })); saveState(); render(); renderLedAreaControls(); if (state.firmwareFeatures.includes('LED_COLOR')) state.ledMap.forEach((item) => sendCommand(makeLedColorCommand(item.index, item.color))); toast('Todas as áreas foram sincronizadas.'); });
