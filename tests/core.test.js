@@ -745,3 +745,13 @@ test('inicialização registra conexão BLE sem falhar em seletores de coleçõe
   assert.match(main, /\$\$\('\[data-home-menu-style\]'\)\.forEach/);
   assert.match(main, /\$\$\('\[data-view\]'\)\.forEach/);
 });
+
+test('nenhum seletor de coleção usa identificador inexistente e a inicialização permanece clicável', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(main, /\$\$\$\(/);
+  assert.match(main, /const \$\$ = \(selector\) => \[\.\.\.document\.querySelectorAll\(selector\)\]/);
+  for (const selector of ['[data-view]', '[data-go]', '[data-light-tab]', '[data-light-panel]', '[data-effect]', '[data-mood]', '[data-delete-asset]']) {
+    assert.ok(main.includes(`$$('${selector}')`) || main.includes(`$$('${selector}')`) || main.includes(`$$('${selector}')`), `Coleção deve usar $$: ${selector}`);
+  }
+  assert.match(main, /\$\('#connectButton'\)\.addEventListener\('click', connectBluetooth\)/);
+});
