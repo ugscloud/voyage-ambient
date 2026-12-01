@@ -737,3 +737,11 @@ test('cor personalizada aplica apenas ao confirmar a seleção e não envia LC p
   assert.match(fn, /await sendCommand\(`COLOR=/);
   assert.doesNotMatch(fn, /makeLedColorCommand/);
 });
+
+test('inicialização registra conexão BLE sem falhar em seletores de coleções do Home e navegação', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /\$\('#connectButton'\)\.addEventListener\('click', connectBluetooth\)/);
+  assert.doesNotMatch(main, /(?<!\$)\$\('\[[^']+\]'\)\.(?:forEach|map|filter|some|every)/);
+  assert.match(main, /\$\$\('\[data-home-menu-style\]'\)\.forEach/);
+  assert.match(main, /\$\$\('\[data-view\]'\)\.forEach/);
+});
