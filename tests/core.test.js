@@ -683,18 +683,23 @@ test('firmware 0.5.5 prevê sequência física na inicialização e ao conectar 
 
 test('experiência de iluminação inclui Country, Viagem e Aurora com cadência lenta', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /id: 'country'.*effect: 'BREATHE'/);
-  assert.match(main, /id: 'travel'.*effect: 'CROSS_ZONE'/);
+  assert.match(main, /id: 'country'.*color: '#E6A84A'.*brightness: 50, speed: 2, effect: 'SOLID'/);
+  assert.match(main, /id: 'travel'.*color: '#064BDB'.*frontColor: '#075BFF', rearColor: '#031F8F', brightness: 56, speed: 3, effect: 'SOLID'/);
   assert.match(main, /id: 'aurora'.*speed: 3, effect: 'COLOR_FLOW'/);
   assert.match(main, /Math\.max\(2000, 6200 - state\.speed \* 42\)/);
   assert.match(main, /function playConnectionWelcome/);
+  assert.match(main, /const warm = '#D8C397'/);
+  assert.match(main, /async function playTravelIntro/);
+  assert.match(main, /function playStaticSceneEntry/);
   assert.match(main, /await playConnectionWelcome\(\)/);
 });
 
 test('cor personalizada interrompe a cena anterior e reinicia a iluminação em modo fixo', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /state\.effect = 'SOLID';\s*state\.sceneId = 'custom';\s*state\.profile = 'PERSONALIZADO'/);
-  assert.match(main, /if \(changed\) sendCommand\('EFFECT=SOLID'\)/);
+  assert.match(main, /if \(changed\) await sendCommand\('EFFECT=SOLID'\)/);
+  assert.match(main, /addEventListener\('change', \(event\) => setColor\(event\.target\.value\)\)/);
+  assert.doesNotMatch(main.slice(main.indexOf('async function setColor'), main.indexOf('function setZoneColor')), /makeLedColorCommand/);
   assert.match(main, /state\.profile = 'PERSONALIZADO';\s*state\.sceneId = 'custom'/);
 });
 
@@ -704,4 +709,30 @@ test('tela inicial oferece quatro estilos e saudação em duas etapas', () => {
   assert.deepEqual(styles, ['1', '2', '3', '4']);
   assert.match(main, /greeting\.textContent = 'Bem-vindo'/);
   assert.match(main, /setTimeout\(\(\) => \{ if \(greeting\.isConnected\) greeting\.textContent = 'Boa viagem'; \}, 3000\)/);
+});
+
+test('Home oferece quatro fundos brasileiros originais, persistentes e selecionáveis no menu', async () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/themes/land-rover/experience.css', import.meta.url), 'utf8');
+  assert.match(main, /localStorage\.getItem\('voyage-home-theme'\)/);
+  assert.match(main, /localStorage\.setItem\('voyage-home-theme', style\)/);
+  for (const file of ['brasil-chapada.svg','estrada-litoral.svg','cidade-brasileira.svg','cachoeira-brasil.svg']) {
+    assert.ok(existsSync(new URL(`../src/themes/land-rover/home-themes/${file}`, import.meta.url)));
+    assert.ok(css.includes(file));
+  }
+});
+test('modo Viagem faz transição dianteira e traseira com azul intenso e brilho médio', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /color: '#064BDB', frontColor: '#075BFF', rearColor: '#031F8F', brightness: 56/);
+  assert.match(main, /for \(const led of front\)/);
+  assert.match(main, /for \(const led of rear\)/);
+  assert.match(main, /const blue = '#075BFF'/);
+});
+test('cor personalizada aplica apenas ao confirmar a seleção e não envia LC por pixel', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const handler = main.slice(main.indexOf("$('#colorPicker')"), main.indexOf("$('#frontZoneColor')"));
+  assert.match(handler, /addEventListener\('change'/);
+  const fn = main.slice(main.indexOf('async function setColor'), main.indexOf('function setZoneColor'));
+  assert.match(fn, /await sendCommand\(`COLOR=/);
+  assert.doesNotMatch(fn, /makeLedColorCommand/);
 });
