@@ -677,3 +677,28 @@ test('firmware 0.5.5 prevê sequência física na inicialização e ao conectar 
   assert.match(firmware, /pixels\.setPixelColor\(indicatorSequenceIndex, pixels\.Color\(150, 130, 92\)\)/);
   assert.match(firmware, /INDICATOR_SEQUENCE_STEP_MS = 165/);
 });
+
+test('experiência de iluminação inclui Country, Viagem e Aurora com cadência lenta', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /id: 'country'.*effect: 'BREATHE'/);
+  assert.match(main, /id: 'travel'.*effect: 'CROSS_ZONE'/);
+  assert.match(main, /id: 'aurora'.*speed: 3, effect: 'COLOR_FLOW'/);
+  assert.match(main, /Math\.max\(2000, 6200 - state\.speed \* 42\)/);
+  assert.match(main, /function playConnectionWelcome/);
+  assert.match(main, /await playConnectionWelcome\(\)/);
+});
+
+test('cor personalizada interrompe a cena anterior e reinicia a iluminação em modo fixo', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /state\.effect = 'SOLID';\s*state\.sceneId = 'custom';\s*state\.profile = 'PERSONALIZADO'/);
+  assert.match(main, /if \(changed\) sendCommand\('EFFECT=SOLID'\)/);
+  assert.match(main, /state\.profile = 'PERSONALIZADO';\s*state\.sceneId = 'custom'/);
+});
+
+test('tela inicial oferece quatro estilos e saudação em duas etapas', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const styles = [...new Set([...main.matchAll(/data-home-menu-style="([1-4])"/g)].map((match) => match[1]))];
+  assert.deepEqual(styles, ['1', '2', '3', '4']);
+  assert.match(main, /greeting\.textContent = 'Bem-vindo'/);
+  assert.match(main, /setTimeout\(\(\) => \{ if \(greeting\.isConnected\) greeting\.textContent = 'Boa viagem'; \}, 3000\)/);
+});
