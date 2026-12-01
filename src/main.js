@@ -130,7 +130,7 @@ app.innerHTML = `
 
     <main class="main-content">
       <section class="view active" id="view-home">
-        <div class="home-hero">
+        <div class="home-hero" data-menu-style="1">
           <div class="home-hero-shade"></div>
           <div class="home-hero-topline">
             <div class="home-hero-brand"><span class="home-brand-mark">V</span><span><b>VOYAGE AMBIENT</b><small>PIVI-INSPIRED • VOYAGE AMBIENT</small></span></div>
