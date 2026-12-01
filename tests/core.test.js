@@ -746,12 +746,17 @@ test('inicialização registra conexão BLE sem falhar em seletores de coleçõe
   assert.match(main, /\$\$\('\[data-view\]'\)\.forEach/);
 });
 
-test('nenhum seletor de coleção usa identificador inexistente e a inicialização permanece clicável', () => {
+test('seletores de coleção usam querySelectorAll e inicialização registra eventos principais', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(main, /(?<!\$)\$\((['"`])[^'"`]+\1\)\s*\.(?:forEach|map|filter|some|every)/);
   assert.doesNotMatch(main, /\$\$\$\(/);
   assert.match(main, /const \$\$ = \(selector\) => \[\.\.\.document\.querySelectorAll\(selector\)\]/);
-  for (const selector of ['[data-view]', '[data-go]', '[data-light-tab]', '[data-light-panel]', '[data-effect]', '[data-mood]', '[data-delete-asset]']) {
-    assert.ok(main.includes(`$$('${selector}')`) || main.includes(`$$('${selector}')`) || main.includes(`$$('${selector}')`), `Coleção deve usar $$: ${selector}`);
-  }
+  assert.match(main, /\$\$\('\[data-view\]'\)\.forEach/);
+  assert.match(main, /\$\$\('\[data-go\]'\)\.forEach/);
+  assert.match(main, /\$\$\('\[data-light-tab\]'\)\.forEach/);
+  assert.match(main, /\$\$\('\[data-light-panel\]'\)\.forEach/);
+  assert.match(main, /\$\$\('\[data-effect\]'\)\.forEach/);
+  assert.match(main, /\$\$\('\[data-mood\]'\)\.forEach/);
+  assert.match(main, /\$\$\('\[data-delete-asset\]'\)\.forEach/);
   assert.match(main, /\$\('#connectButton'\)\.addEventListener\('click', connectBluetooth\)/);
 });
