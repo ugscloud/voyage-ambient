@@ -730,7 +730,8 @@ test('modo Viagem faz transição dianteira e traseira com azul intenso e brilho
 });
 test('cor personalizada aplica apenas ao confirmar a seleção e não envia LC por pixel', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  const handler = main.slice(main.indexOf("$('#colorPicker')"), main.indexOf("$('#frontZoneColor')"));
+  const handlerIndex = main.indexOf("$('#colorPicker').addEventListener");
+  const handler = main.slice(handlerIndex, handlerIndex + 140);
   assert.match(handler, /addEventListener\('change'/);
   const fn = main.slice(main.indexOf('async function setColor'), main.indexOf('function setZoneColor'));
   assert.match(fn, /await sendCommand\(`COLOR=/);
