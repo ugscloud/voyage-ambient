@@ -1,5 +1,6 @@
 import './style.css';
 import './editor/editor.css';
+import './themes/land-rover/lighting-premium.css';
 import { createEditorMarkup, initVisualEditor, openVisualEditor } from './editor/editor-ui.js';
 import { loadConfig, saveConfig, updateConfig, validateBackup } from './core/config-store.js';
 import { VoyageBleClient } from './core/ble-client.js';
@@ -184,6 +185,7 @@ app.innerHTML = `
             <button class="ambient-tab" type="button" data-light-tab="cor"><span>◉</span>Cor personalizada</button>
             <button class="ambient-tab" type="button" data-light-tab="zonas"><span>⌗</span>Zonas</button>
             <button class="ambient-tab" type="button" data-light-tab="efeitos"><span>∿</span>Efeitos</button>
+            <button class="ambient-tab" type="button" data-light-tab="mapeamento"><span>⌖</span>Mapeamento</button>
           </nav>
 
           <div class="ambient-workspace">
@@ -250,6 +252,10 @@ app.innerHTML = `
                 </div>
                 <p class="ambient-effect-support-note" id="effectSupportNote">Os efeitos físicos são habilitados conforme os recursos informados pelo controlador.</p>
                 <div class="ambient-effect-speed"><div class="range-heading"><label for="speed">Velocidade do efeito</label><strong id="speedValue">45%</strong></div><input class="range premium-range" type="range" id="speed" min="1" max="100" value="45"/><div class="range-ends"><span>Gradual</span><span>Rápido</span></div></div>
+              </section>
+              <section class="ambient-tab-panel lighting-mapping-panel" id="lighting-panel-mapeamento" data-light-panel="mapeamento" hidden>
+                <div class="ambient-panel-heading"><div><span class="eyebrow">CONFIGURAÇÃO FÍSICA</span><h2>Mapeamento dos LEDs</h2><p>Identifique manualmente cada pixel para que o Voyage Ambient saiba onde ele está instalado.</p></div><span class="panel-counter">5 PIXELS • GPIO 12</span></div>
+                <div id="lightingMappingMount"></div>
               </section>
             </div>
           </div>
@@ -640,8 +646,18 @@ function render() {
   renderLightingVisuals();
 }
 
+const lightingMappingMount = $('#lightingMappingMount');
+const ledMappingCard = $('.led-mapping-card');
+if (lightingMappingMount && ledMappingCard) {
+  ledMappingCard.classList.remove('dev-card', 'dev-wide');
+  ledMappingCard.classList.add('lighting-mapping-card');
+  const mapHeading = ledMappingCard.querySelector('.dev-section-heading h2');
+  if (mapHeading) mapHeading.textContent = 'Identificação física dos LEDs';
+  lightingMappingMount.append(ledMappingCard);
+}
+
 function setLightingTab(tab) {
-  const safeTab = ['ambiente', 'cor', 'zonas', 'efeitos'].includes(tab) ? tab : 'ambiente';
+  const safeTab = ['ambiente', 'cor', 'zonas', 'efeitos', 'mapeamento'].includes(tab) ? tab : 'ambiente';
   $$('[data-light-tab]').forEach((button) => {
     const active = button.dataset.lightTab === safeTab;
     button.classList.toggle('active', active);
@@ -949,15 +965,16 @@ function syncZoneControlsFromMap(zone) {
 function renderLedAreaControls() {
   const container = $('#ledAreaColorGrid');
   if (!container) return;
-  container.innerHTML = LED_AREAS.map((area) => {
+  const assignedAreas = LED_AREAS.filter((area) => state.ledMap.some((item) => item.area === area.id));
+  container.innerHTML = assignedAreas.map((area) => {
     const assigned = state.ledMap.filter((item) => item.area === area.id);
     const color = state.areaColors[area.id] || assigned[0]?.color || state.color;
-    return `<label class="led-area-color-card ${assigned.length ? 'has-led' : 'no-led'}">
+    return `<label class="led-area-color-card has-led">
       <span class="led-area-color-name">${escapeHtml(area.label)}</span>
-      <small>${assigned.length ? assigned.map((item) => `LED ${item.index}`).join(' · ') : 'Sem LED associado'}</small>
+      <small>${assigned.map((item) => `LED ${item.index}`).join(' · ')}</small>
       <input type="color" data-area-color="${area.id}" value="${color}" aria-label="Cor de ${escapeHtml(area.label)}" />
     </label>`;
-  }).join('');
+  }).join('') || '<p class="led-area-empty-note">Nenhum pixel associado. Use a última opção, Mapeamento, para identificar os LEDs.</p>';
 }
 
 function setAreaColor(areaId, color) {
@@ -1424,8 +1441,8 @@ $('#launchCamera').addEventListener('click', launchCameraApp);
 
 $('#exportSupport').addEventListener('click', exportSupportPackage);
 $('#saveLedMap').addEventListener('click', () => { saveLedMapConfig(); renderLedLightingMarkers(); toast('Mapeamento dos LEDs salvo.'); });
-$('#lightingLedMarkers').addEventListener('click', (event) => { const marker = event.target.closest('[data-select-led]'); if (marker) { selectedLedIndex = Number(marker.dataset.selectLed); setView('developer'); renderLedMapping(); } });
-$('#ambientCabinLedMarkers').addEventListener('click', (event) => { const marker = event.target.closest('[data-select-led]'); if (marker) { selectedLedIndex = Number(marker.dataset.selectLed); setView('developer'); renderLedMapping(); } });
+$('#lightingLedMarkers').addEventListener('click', (event) => { const marker = event.target.closest('[data-select-led]'); if (marker) { selectedLedIndex = Number(marker.dataset.selectLed); setView('lighting'); setLightingTab('mapeamento'); renderLedMapping(); } });
+$('#ambientCabinLedMarkers').addEventListener('click', (event) => { const marker = event.target.closest('[data-select-led]'); if (marker) { selectedLedIndex = Number(marker.dataset.selectLed); setView('lighting'); setLightingTab('mapeamento'); renderLedMapping(); } });
 $('#verifyLedFirmware').addEventListener('click', () => verifyFirmwareInfo());
 $('#startLedSequence').addEventListener('click', startLedTestSequence);
 $('#stopLedTest').addEventListener('click', stopLedTestSequence);
