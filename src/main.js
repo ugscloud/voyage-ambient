@@ -144,11 +144,8 @@ app.innerHTML = `
             <button class="home-feature-card home-feature-vehicle" data-go="vehicle">
               <span class="feature-card-icon">⌁</span><span class="feature-card-copy"><small>INFORMAÇÕES</small><b>Veículo</b><em>STATUS E CONFIGURAÇÕES</em></span><span class="feature-card-arrow">↗</span>
             </button>
-            <button class="home-feature-card home-feature-scenes" data-go="profiles">
-              <span class="feature-card-icon">◇</span><span class="feature-card-copy"><small>EXPERIÊNCIAS</small><b>Ambientes</b><em>FLORA · SPORT · AURORA</em></span><span class="feature-card-arrow">↗</span>
-            </button>
           </div>
-          <div class="home-hero-footer"><span>VOYAGE AMBIENT <i>•</i> EXPERIÊNCIA DE BORDO</span><span class="home-hero-page-dots"><i class="active"></i><i></i><i></i></span><span class="home-hero-live"><i></i> <span id="homeConnectionLabel">CONTROLADOR PRONTO</span><small id="homeControllerState">VOYAGE CORE • AGUARDANDO CONEXÃO</small></span></div>
+          <div class="home-hero-footer"><span>VOYAGE AMBIENT <i>•</i> EXPERIÊNCIA DE BORDO</span><span class="home-hero-live"><i></i> <span id="homeConnectionLabel">CONTROLADOR PRONTO</span><small id="homeControllerState">VOYAGE CORE • AGUARDANDO CONEXÃO</small></span></div>
         </div>
       </section>
 
@@ -227,9 +224,9 @@ app.innerHTML = `
               <section class="ambient-tab-panel" id="lighting-panel-zonas" data-light-panel="zonas" hidden>
                 <div class="ambient-panel-heading"><div><span class="eyebrow">PERSONALIZAÇÃO POR ÁREA</span><h2>Zonas de iluminação</h2><p>Escolha uma área e defina sua cor. Cada ponto corresponde a um LED físico identificado pelo ESP32.</p></div><span class="panel-counter">5 PIXELS FÍSICOS • ÁREAS EDITÁVEIS</span></div>
                 <div class="ambient-zone-preview led-zone-preview">${ledSchematicMarkup('zones')}<div class="ambient-zone-preview-caption"><span>MAPA TÉCNICO • PONTOS CONFIGURADOS</span><small>SEM FOTO • SEM LUZES SIMULADAS</small></div></div>
-                <div class="ambient-zone-controls">
-                  <article class="ambient-zone-control"><div class="ambient-zone-top"><span class="zone-index">01</span><div><b>Dianteira</b><small>Motorista e passageiro</small></div><span class="zone-swatch" id="frontZoneSwatch"></span></div><div class="ambient-zone-input-row"><label for="frontZoneColor">Cor dianteira</label><input id="frontZoneColor" type="color" value="#91B4D8"/><strong id="frontZoneHex">#91B4D8</strong></div></article>
-                  <article class="ambient-zone-control"><div class="ambient-zone-top"><span class="zone-index">02</span><div><b>Traseira</b><small>Banco traseiro</small></div><span class="zone-swatch" id="rearZoneSwatch"></span></div><div class="ambient-zone-input-row"><label for="rearZoneColor">Cor traseira</label><input id="rearZoneColor" type="color" value="#91B4D8"/><strong id="rearZoneHex">#91B4D8</strong></div></article>
+                <div class="ambient-zone-controls" aria-hidden="true">
+                  <article class="ambient-zone-control"><div class="ambient-zone-top"><span class="zone-index">01</span><div><b>Dianteira</b><small>Motorista e passageiro</small></div><span class="zone-swatch" id="frontZoneSwatch"></span></div><div class="ambient-zone-input-row"><label for="frontZoneColor">Cor dianteira</label><input id="frontZoneColor" type="color" value="#91B4D8" tabindex="-1"/><strong id="frontZoneHex">#91B4D8</strong></div></article>
+                  <article class="ambient-zone-control"><div class="ambient-zone-top"><span class="zone-index">02</span><div><b>Traseira</b><small>Banco traseiro</small></div><span class="zone-swatch" id="rearZoneSwatch"></span></div><div class="ambient-zone-input-row"><label for="rearZoneColor">Cor traseira</label><input id="rearZoneColor" type="color" value="#91B4D8" tabindex="-1"/><strong id="rearZoneHex">#91B4D8</strong></div></article>
                 </div>
                 <div class="ambient-area-color-section">
                   <div class="ambient-panel-subhead"><b>Cores por área do veículo</b><small>ASSOCIE CORES AOS PONTOS MAPEADOS</small></div>
@@ -392,7 +389,7 @@ app.innerHTML = `
           <div class="settings-row"><div><b>Aplicativo de câmera</b><small id="savedCameraPackage">Identificador ainda não configurado</small></div><button class="secondary-button" data-go="camera">CONFIGURAR</button></div>
           <div class="settings-row"><div><b>Estilo visual</b><small>Land Rover • Pivi inspired</small></div><button class="secondary-button" data-go="modes">ALTERAR ESTILO</button></div>
           <div class="settings-row"><div><b>Ferramentas do proprietário</b><small>Editor visual, módulos, backups e exportação</small></div><button class="secondary-button" data-go="developer">ABRIR DESENVOLVEDOR</button></div>
-          <div class="settings-row"><div><b>Versão</b><small>Voyage Ambient • núcleo modular • v0.4.1</small></div><span class="version-mark">0.4.1</span></div>
+          <div class="settings-row"><div><b>Versão</b><small>Voyage Ambient • núcleo modular • v0.4.0</small></div><span class="version-mark">0.4</span></div>
         </article>
         <p class="small-note settings-footnote">A conexão BLE via navegador requer suporte a Web Bluetooth e HTTPS. Algumas multimídias Android exigem uma versão APK com Bluetooth nativo.</p>
       </section>
@@ -658,11 +655,6 @@ function setLightingTab(tab) {
 }
 
 function setView(view) {
-  // Em dispositivos móveis, a interface é somente de uso: evita layouts locais diferentes entre aparelhos.
-  if (['developer', 'editor'].includes(view) && window.matchMedia('(max-width: 760px)').matches) {
-    toast('O modo de edição fica disponível na versão de computador.');
-    return;
-  }
   $$('.view').forEach((section) => section.classList.toggle('active', section.id === `view-${view}`));
   $('.main-content')?.classList.toggle('home-active', view === 'home');
   $$('.rail-button').forEach((button) => button.classList.toggle('active', button.dataset.view === view));
@@ -1471,19 +1463,12 @@ function updateClock() {
   if ($('#heroGreetingTime')) $('#heroGreetingTime').textContent = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(now);
 }
 
-// A saudação é uma camada decorativa curta; nunca pode competir com diálogos.
+// A saudação permanece no fluxo normal do layout; não sobrepõe os cards.
 function startWelcomeSequence() {
   const greeting = $('#homeGreetingTitle');
-  if (!greeting || document.querySelector('.voyage-runtime-popup, .editor-popup-overlay')) return;
-  greeting.setAttribute('aria-hidden', 'false');
+  if (!greeting) return;
   greeting.classList.add('is-visible');
-  window.setTimeout(() => {
-    const current = $('#homeGreetingTitle');
-    if (current) {
-      current.classList.remove('is-visible');
-      current.setAttribute('aria-hidden', 'true');
-    }
-  }, 3000);
+  greeting.removeAttribute('aria-hidden');
 }
 
 

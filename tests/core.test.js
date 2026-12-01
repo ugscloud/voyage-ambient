@@ -152,15 +152,15 @@ test('widgets aceitam altura fixa e largura em colunas, com limites seguros', ()
   assert.equal(safe.gridSpan, 3);
 });
 
-test('tela inicial não mantém a chamada antiga de sistema multimídia e possui saudação temporizada', async () => {
+test('tela inicial mantém a saudação visível no fluxo e evita sobreposição', async () => {
   const { readFile } = await import('node:fs/promises');
   const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(!main.includes('SISTEMA MULTIMÍDIA • VOYAGE'));
   assert.ok(!main.includes('Uma experiência a bordo, do seu jeito.'));
   assert.ok(main.includes('id="homeGreetingTitle" class="home-greeting"'));
   assert.ok(main.includes(`greeting.classList.add('is-visible')`));
-  assert.ok(main.includes(`current.classList.remove('is-visible')`));
-  assert.ok(main.includes('}, 3000);'));
+  assert.ok(main.includes(`greeting.removeAttribute('aria-hidden')`));
+  assert.ok(!main.includes('}, 3000);'));
 });
 
 
@@ -617,13 +617,14 @@ test('área selecionada sugere uma posição coerente no mapa sem alterar o índ
 });
 
 
-test('Home usa imagens distintas por função e mantém a saudação temporária de três segundos', () => {
+test('Home mantém imagens por função e saudação permanente sem paginação falsa', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../src/themes/land-rover/experience.css', import.meta.url), 'utf8');
   assert.ok(css.includes(".home-feature-lighting:before { background-image:url('./land-rover-cabin.webp')"));
   assert.ok(css.includes(".home-feature-camera:before { background-image:url('./land-rover-hero.webp')"));
-  assert.ok(css.includes(".home-feature-scenes:before { background-image:url('./scenes/flora.webp')"));
-  assert.match(main, /}, 3000\);/);
+  assert.ok(main.includes('class="home-welcome-wrap"'));
+  assert.ok(!main.includes('home-hero-page-dots'));
+  assert.match(css, /#view-home \.home-welcome-wrap \{[\s\S]*?position: relative !important/);
 });
 
 test('aplicativo anima os cinco indicadores em sequência ao conectar', () => {
@@ -675,16 +676,4 @@ test('firmware 0.5.5 prevê sequência física na inicialização e ao conectar 
   assert.match(firmware, /void onConnect\(BLEServer \*server\)/);
   assert.match(firmware, /pixels\.setPixelColor\(indicatorSequenceIndex, pixels\.Color\(150, 130, 92\)\)/);
   assert.match(firmware, /INDICATOR_SEQUENCE_STEP_MS = 165/);
-});
-
-test('0.4.1 mantém a Home do celular independente do editor local e prioriza pop-ups', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
-  const editor = await readFile(new URL('../src/editor/editor-ui.js', import.meta.url), 'utf8');
-  const responsive = await readFile(new URL('../src/themes/land-rover/responsive.css', import.meta.url), 'utf8');
-  assert.match(main, /\['developer', 'editor'\]\.includes\(view\).*matchMedia/s);
-  assert.match(editor, /function restoreLiveLayout\(\)[\s\S]*?matchMedia\('\(max-width: 760px\)'\)[\s\S]*?return;/);
-  assert.match(editor, /homeGreetingTitle[\s\S]*?aria-hidden', 'true'/);
-  assert.match(responsive, /\.voyage-runtime-popup\s*\{\s*z-index:10000 !important/);
-  assert.match(responsive, /\.developer-rail[\s\S]*?display:none !important/);
 });

@@ -649,8 +649,6 @@ function openPopup(popupId, layout = getThemeLayout()) {
   document.querySelector('.voyage-runtime-popup')?.remove();
   const overlay = document.createElement('div');
   overlay.className = 'voyage-runtime-popup';
-  document.querySelector('#homeGreetingTitle')?.classList.remove('is-visible');
-  document.querySelector('#homeGreetingTitle')?.setAttribute('aria-hidden', 'true');
   overlay.dataset.position = style.position;
   overlay.dataset.heightMode = style.heightMode;
   overlay.dataset.animation = style.animation;
@@ -659,11 +657,9 @@ function openPopup(popupId, layout = getThemeLayout()) {
   const image = imageUrl ? `<div class="editor-popup-image ${style.imageMode === 'background' ? 'as-background' : ''}" style="height:${style.imageMode === 'banner' ? style.imageHeight : 0}px;--popup-image:url('${imageUrl}')"></div>` : '';
   overlay.innerHTML = `<div class="voyage-runtime-popup-card">${style.closeButton ? '<button class="editor-dialog-close" data-runtime-popup-close aria-label="Fechar">×</button>' : ''}${image}<span class="eyebrow">VOYAGE AMBIENT</span><h2>${escapeHtml(popup.title)}</h2><p>${escapeHtml(popup.message)}</p><button class="editor-popup-button" data-runtime-popup-close>${escapeHtml(popup.actionLabel || 'Entendi')}</button></div>`;
   document.body.append(overlay);
-  document.body.classList.add('has-runtime-popup');
   overlay.addEventListener('click', (event) => {
     if (event.target === overlay || event.target.closest('[data-runtime-popup-close]')) {
       overlay.remove();
-      document.body.classList.remove('has-runtime-popup');
       if (popup.actionView) document.querySelector(`[data-view="${popup.actionView}"], [data-go="${popup.actionView}"]`)?.click();
     }
   });
@@ -706,14 +702,6 @@ async function applyLiveLayout(layout) {
 }
 
 function restoreLiveLayout() {
-  // No celular, usa a interface distribuída no aplicativo, não personalizações locais do editor.
-  // Isso evita que cada aparelho apresente uma Home diferente por causa do localStorage.
-  if (window.matchMedia('(max-width: 760px)').matches) {
-    document.querySelector('#home-dashboard')?.classList.remove('editor-live-dashboard');
-    document.querySelector('#home-dashboard')?.removeAttribute('data-layout-theme');
-    document.querySelector('.apps-grid')?.removeAttribute('data-layout-theme');
-    return;
-  }
   const activeId = getConfig().theme.activeId || 'land-rover';
   const stored = (getConfig().personalization?.layouts || []).find((item) => item.themeId === activeId);
   const layout = getThemeLayout(activeId);

@@ -16,7 +16,7 @@ const relayOutputs = Array.from({ length: 5 }, (_, index) => ({
 export function createDefaultConfig() {
   return {
     schemaVersion: CONFIG_SCHEMA_VERSION,
-    app: { id: 'voyage-ambient', version: '0.4.1', name: 'Voyage Ambient' },
+    app: { id: 'voyage-ambient', version: '0.4.0', name: 'Voyage Ambient' },
     theme: { activeId: 'land-rover', ownerEditingEnabled: true },
     vehicle: { name: 'Volkswagen Voyage', model3dId: null },
     lighting: {
@@ -76,7 +76,7 @@ function mergeKnownConfig(defaults, saved) {
   return {
     ...defaults,
     ...saved,
-    app: { ...defaults.app, ...(saved.app || {}), version: defaults.app.version },
+    app: { ...defaults.app, ...(saved.app || {}) },
     theme: { ...defaults.theme, ...(saved.theme || {}) },
     vehicle: { ...defaults.vehicle, ...(saved.vehicle || {}) },
     lighting: {

@@ -1027,3 +1027,87 @@
 }
 .led-map-marker.selected .led-marker-dot { outline:2px solid rgba(220,199,151,.72); outline-offset:3px; box-shadow:0 0 0 3px rgba(5,11,17,.92); }
 .led-map-stage[data-effect],.led-zone-preview[data-effect] { animation:none!important; }
+
+/* 0.4.2 — Home sem sobreposição: saudação no fluxo, três atalhos principais. */
+#view-home .home-hero {
+  min-height: calc(100dvh - 97px);
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  padding: clamp(22px, 2.4vw, 38px) clamp(22px, 3vw, 48px) 22px;
+}
+#view-home .home-welcome-wrap {
+  position: relative !important;
+  inset: auto !important;
+  z-index: 1;
+  width: fit-content;
+  max-width: min(58%, 680px);
+  margin: clamp(86px, 15vh, 168px) 0 0 clamp(10px, 2.5vw, 38px);
+  pointer-events: none;
+}
+#view-home .home-greeting {
+  opacity: 1;
+  transform: none;
+  font-size: clamp(38px, 5vw, 72px);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+#view-home .home-hero-spacer { flex: 1 1 auto; min-height: clamp(38px, 7vh, 88px); }
+#view-home .home-hero-cards {
+  z-index: 2;
+  grid-template-columns: minmax(0,1.3fr) repeat(2,minmax(0,1fr));
+  grid-template-rows: minmax(150px, auto);
+  gap: 13px;
+  min-height: 0;
+}
+#view-home .home-feature-card { min-height: 158px; }
+#view-home .home-hero-page-dots { display: none !important; }
+#view-home .home-hero-footer { margin-top: 13px; }
+#view-home .home-hero-live { min-width: 0; }
+#view-home .home-feature-card::marker { content: none; }
+
+/* Um único controle de cor por área evita comandos contraditórios entre zona e pixel. */
+#lighting-panel-zonas .ambient-zone-controls { display: none !important; }
+#lighting-panel-zonas .ambient-area-color-section { margin-top: 0; }
+#lighting-panel-zonas .ambient-area-color-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 9px;
+}
+#lighting-panel-zonas .led-area-color-card {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 10px;
+  background: linear-gradient(145deg,rgba(255,255,255,.055),rgba(0,0,0,.2));
+}
+#lighting-panel-zonas .led-area-color-card.has-led { border-color: rgba(213,189,140,.42); }
+#lighting-panel-zonas .led-area-color-name { display:block; color:#edf0ef; font-size:10px; line-height:1.35; }
+#lighting-panel-zonas .led-area-color-card small { display:block; margin-top:5px; color:#91a1ab; font-size:7px; letter-spacing:.5px; }
+#lighting-panel-zonas .led-area-color-card input[type="color"] { display:block; width:100%; height:25px; margin-top:8px; padding:0; border:0; background:transparent; cursor:pointer; }
+
+@media (max-width: 760px) {
+  #view-home .home-hero { min-height: calc(100svh - 83px); padding: 16px 13px 13px; }
+  #view-home .home-welcome-wrap { max-width: 90%; margin: clamp(72px, 13svh, 118px) 0 0 7px; }
+  #view-home .home-greeting { font-size: clamp(34px, 9vw, 48px); }
+  #view-home .home-hero-spacer { min-height: clamp(28px, 5svh, 48px); }
+  #view-home .home-hero-cards { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: auto auto; gap: 8px; }
+  #view-home .home-feature-card { min-height: 112px; padding: 11px; }
+  #view-home .home-feature-lighting { grid-column: 1 / -1; min-height: 126px; }
+  #view-home .home-hero-footer { align-items: flex-start; gap: 8px; }
+  #view-home .home-hero-live { justify-content: flex-end; text-align: right; }
+  #view-home .home-hero-live small { margin-left: 0; }
+  .developer-rail, .developer-app-tile { display: none !important; }
+  #lighting-panel-zonas .ambient-area-color-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #lighting-panel-zonas .ambient-zone-footer { align-items: stretch; }
+}
+@media (max-width: 390px) {
+  #view-home .home-hero { padding-inline: 10px; }
+  #view-home .home-feature-card { min-height: 104px; }
+  #view-home .home-feature-lighting { min-height: 118px; }
+  #lighting-panel-zonas .ambient-area-color-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width:760px) { #lighting-panel-zonas .lighting-led-summary { display:none !important; } }
