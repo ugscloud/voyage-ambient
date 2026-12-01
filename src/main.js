@@ -29,6 +29,11 @@ const PALETTE = [
   ['Ice Green', '#B4FFD9'], ['Warm White', '#FFE6C7'], ['Deep Teal', '#006B68'],
 ].map(([name, color]) => ({ name, color }));
 
+const SOFTWARE_EFFECTS = ['FRONT_BACK', 'BACK_FRONT', 'ALTERNATE', 'METEOR', 'CROSS_ZONE', 'COLOR_FLOW'];
+let softwareEffectTimer = null;
+let softwareEffectToken = 0;
+let softwareEffectBusy = false;
+
 const MOODS = [
   { id: 'flora', name: 'FLORA', subtitle: 'Verde natural e sereno', color: '#37D67A', frontColor: '#36D67A', rearColor: '#83F0A9', brightness: 68, speed: 12, effect: 'SOLID' },
   { id: 'sport', name: 'SPORT', subtitle: 'Vermelho intenso', color: '#FF0000', frontColor: '#FF0000', rearColor: '#D90018', brightness: 88, speed: 25, effect: 'SOLID' },
@@ -599,7 +604,7 @@ function render() {
       ? `Voyage Core ${state.firmwareVersion}: cores individuais por pixel ativas. Cada área usa os LEDs associados no mapeamento.`
       : 'As cores e posições ficam salvas no aplicativo. Para aplicar cores individuais e mapear os pixels, conecte um Voyage Core com suporte a LED_COLOR e LED_SCAN.';
   }
-  if ($('#effectSupportNote')) $('#effectSupportNote').textContent = state.firmwareFeatures.includes('EFFECTS') ? `Voyage Core ${state.firmwareVersion}: oito modos de iluminação reconhecidos.` : 'Os efeitos avançados serão habilitados quando o controlador anunciar suporte a EFFECTS. A prévia visual funciona enquanto isso.';
+  if ($('#effectSupportNote')) $('#effectSupportNote').textContent = state.connected && state.firmwareFeatures.includes('LED_COLOR') ? '14 efeitos: 8 nativos e 6 sequências inteligentes que seguem as áreas e posições definidas no Mapeamento.' : '14 efeitos disponíveis na interface. As 6 sequências inteligentes por pixel exigem controlador conectado com LED_COLOR e pelo menos dois LEDs mapeados.';
   if ($('#ledAreaColorGrid') && document.activeElement?.dataset?.areaColor === undefined) renderLedAreaControls();
   if ($('#homeBrightness')) $('#homeBrightness').textContent = `${state.brightness}%`;
   if ($('#homePowerText')) $('#homePowerText').textContent = state.powered ? 'ILUMINAÇÃO PRONTA' : 'SISTEMA DESLIGADO';
@@ -690,11 +695,13 @@ async function sendCurrentState() {
   await sendCommand(`COLOR=${r},${g},${b}`);
   await sendCommand(`BRIGHTNESS=${state.brightness}`);
   const advancedEffect = ['PULSE', 'WAVE', 'CHASE', 'CASCADE', 'TWINKLE'].includes(state.effect);
-  await sendCommand(`EFFECT=${advancedEffect && !state.firmwareFeatures.includes('EFFECTS') ? 'SOLID' : state.effect}`);
+  const softwareEffect = SOFTWARE_EFFECTS.includes(state.effect);
+  await sendCommand(`EFFECT=${softwareEffect || (advancedEffect && !state.firmwareFeatures.includes('EFFECTS')) ? 'SOLID' : state.effect}`);
   await sendCommand(`SPEED=${state.speed}`);
   if (state.firmwareFeatures.includes('LED_COLOR')) {
-    for (const item of normalizeLedMap(state.ledMap)) await sendCommand(makeLedColorCommand(item.index, item.color));
+    for (const item of normalizeLedMap(state.ledMap).filter((led) => led.area !== 'unassigned')) await sendCommand(makeLedColorCommand(item.index, item.color));
   }
+  if (SOFTWARE_EFFECTS.includes(state.effect)) startSoftwareEffect(state.effect);
 }
 
 function setColor(color, name = colorName(color)) {
@@ -733,17 +740,68 @@ function setZoneColor(zone, color) {
   }
 }
 
+function stopSoftwareEffect() {
+  softwareEffectToken += 1;
+  if (softwareEffectTimer) clearInterval(softwareEffectTimer);
+  softwareEffectTimer = null;
+  softwareEffectBusy = false;
+}
+
+function orderedMappedLeds() {
+  return normalizeLedMap(state.ledMap).filter((led) => led.area !== 'unassigned').sort((a, b) => {
+    const pa = getLedAreaPosition(a.area); const pb = getLedAreaPosition(b.area);
+    return pa.y - pb.y || pa.x - pb.x || a.index - b.index;
+  });
+}
+
+function mixHex(from, to, amount) {
+  const a = hexToRgb(from); const b = hexToRgb(to);
+  return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * amount).toString(16).padStart(2, '0')).join('');
+}
+
+function startSoftwareEffect(effect) {
+  stopSoftwareEffect();
+  const token = softwareEffectToken;
+  const leds = orderedMappedLeds();
+  if (!state.connected || !state.firmwareFeatures.includes('LED_COLOR')) return;
+  if (leds.length < 2) { toast('Mapeie pelo menos dois LEDs para executar este efeito.'); return; }
+  let frame = 0;
+  const tick = async () => {
+    if (token !== softwareEffectToken || softwareEffectBusy) return;
+    softwareEffectBusy = true;
+    try {
+      const count = leds.length;
+      const bright = mixHex(state.color, '#FFFFFF', .3);
+      for (let i = 0; i < count; i += 1) {
+        const led = leds[i];
+        const zoneOrder = [...new Set(leds.map((item) => item.zone))];
+        let active = false; let color = state.color;
+        if (effect === 'FRONT_BACK') active = i === frame % count;
+        else if (effect === 'BACK_FRONT') active = i === count - 1 - (frame % count);
+        else if (effect === 'ALTERNATE') active = (i + frame) % 2 === 0;
+        else if (effect === 'METEOR') active = i === frame % count || i === (frame - 1 + count) % count;
+        else if (effect === 'CROSS_ZONE') { active = led.zone === zoneOrder[frame % zoneOrder.length]; color = active ? bright : mixHex(state.color, '#000000', .68); }
+        else if (effect === 'COLOR_FLOW') color = ['#19C8FF', '#9B63FF', '#FF477E', '#FFB347'][(i + frame) % 4];
+        if (effect !== 'COLOR_FLOW' && effect !== 'CROSS_ZONE') color = active ? bright : mixHex(state.color, '#000000', .88);
+        if (token !== softwareEffectToken) break;
+        await sendCommand(makeLedColorCommand(led.index, color));
+      }
+      frame += 1;
+    } finally { softwareEffectBusy = false; }
+  };
+  tick();
+  softwareEffectTimer = setInterval(tick, Math.max(260, 1100 - state.speed * 8));
+}
 function applyEffect(effect) {
+  const software = SOFTWARE_EFFECTS.includes(effect);
   const advanced = ['PULSE', 'WAVE', 'CHASE', 'CASCADE', 'TWINKLE'].includes(effect);
-  if (advanced && state.connected && !state.firmwareFeatures.includes('EFFECTS')) {
-    toast('Este controlador ainda não anunciou suporte a efeitos avançados. Toque em VERIFICAR FIRMWARE ou atualize o firmware.');
-    return;
-  }
-  state.effect = effect;
-  saveState();
-  render();
-  if (!state.connected || !advanced || state.firmwareFeatures.includes('EFFECTS')) sendCommand(`EFFECT=${effect}`);
-  toast(`Efeito ${({ SOLID: 'Estático', BREATHE: 'Respiração', PULSE: 'Pulso', WAVE: 'Onda', CHASE: 'Cometa', CASCADE: 'Cascata', TWINKLE: 'Cintilante', RAINBOW: 'Arco-íris' })[effect] || effect} selecionado.`);
+  if (advanced && state.connected && !state.firmwareFeatures.includes('EFFECTS')) { toast('O controlador conectado não anunciou suporte a efeitos nativos avançados.'); return; }
+  stopSoftwareEffect();
+  state.effect = effect; saveState(); render();
+  if (software) { sendCommand('EFFECT=SOLID'); startSoftwareEffect(effect); }
+  else sendCommand(`EFFECT=${effect}`);
+  const labels = { SOLID:'Estático', BREATHE:'Respiração', PULSE:'Pulso', WAVE:'Onda', CHASE:'Cometa', CASCADE:'Cascata', TWINKLE:'Cintilante', RAINBOW:'Arco-íris', FRONT_BACK:'Frente para trás', BACK_FRONT:'Trás para frente', ALTERNATE:'Alternado', METEOR:'Meteor', CROSS_ZONE:'Ondas por zona', COLOR_FLOW:'Fluxo de cores' };
+  toast(`Efeito ${labels[effect] || effect} selecionado.`);
 }
 
 function setPower(powered) {
@@ -753,6 +811,7 @@ function setPower(powered) {
 }
 
 function applyMood(moodId) {
+  stopSoftwareEffect();
   const mood = MOODS.find((item) => item.id === moodId);
   if (!mood) return;
   state.color = mood.color;
@@ -765,7 +824,7 @@ function applyMood(moodId) {
   state.areaColors = Object.fromEntries(LED_AREAS.map((area) => [area.id, area.group === 'front' ? (mood.frontColor || mood.color) : area.group === 'rear' ? (mood.rearColor || mood.color) : mood.color]));
   state.ledMap = normalizeLedMap(state.ledMap).map((item) => ({
     ...item,
-    color: state.areaColors[item.area] || (item.zone === 'front' ? (mood.frontColor || mood.color) : item.zone === 'rear' ? (mood.rearColor || mood.color) : mood.color),
+    color: item.area === 'unassigned' ? mood.color : (state.areaColors[item.area] || (item.zone === 'front' ? (mood.frontColor || mood.color) : item.zone === 'rear' ? (mood.rearColor || mood.color) : mood.color)),
   }));
   saveState(); render();
   renderLedAreaControls();
@@ -962,7 +1021,7 @@ function syncZoneControlsFromMap(zone) {
 function renderLedAreaControls() {
   const container = $('#ledAreaColorGrid');
   if (!container) return;
-  const assignedAreas = LED_AREAS.filter((area) => state.ledMap.some((item) => item.area === area.id));
+  const assignedAreas = LED_AREAS.filter((area) => area.id !== 'unassigned' && state.ledMap.some((item) => item.area === area.id));
   container.innerHTML = assignedAreas.map((area) => {
     const assigned = state.ledMap.filter((item) => item.area === area.id);
     const color = state.areaColors[area.id] || assigned[0]?.color || state.color;
@@ -971,7 +1030,7 @@ function renderLedAreaControls() {
       <small>${assigned.map((item) => `LED ${item.index}`).join(' · ')}</small>
       <input type="color" data-area-color="${area.id}" value="${color}" aria-label="Cor de ${escapeHtml(area.label)}" />
     </label>`;
-  }).join('') || '<p class="led-area-empty-note">Nenhum pixel associado. Use a última opção, Mapeamento, para identificar os LEDs.</p>';
+  }).join('') || '<p class="led-area-empty-note">Nenhuma área configurada. Abra Mapeamento, identifique os LEDs e associe cada pixel ao local correto.</p>';
 }
 
 function setAreaColor(areaId, color) {
@@ -1106,7 +1165,8 @@ function handleLedMapField(event) {
     led.zone = area.group;
     led.x = suggestedPosition.x;
     led.y = suggestedPosition.y;
-    if (!previousName || previousName === previousArea.label || previousName === previousArea.shortLabel) led.name = area.label;
+    if (led.area === 'unassigned') led.name = 'LED não mapeado';
+    else if (!previousName || previousName === previousArea.label || previousName === previousArea.shortLabel || previousName === 'LED não mapeado') led.name = area.label;
     led.color = state.areaColors[led.area] || led.color;
   }
   state.ledMap = normalizeLedMap(state.ledMap);
