@@ -647,7 +647,7 @@ function render() {
   $('#footerConnection').textContent = state.connected ? 'CONTROLADOR CONECTADO' : 'CONTROLADOR NÃO CONECTADO';
   $('#savedCameraPackage').textContent = state.cameraPackage || 'Identificador ainda não configurado';
   $('#cameraPackage').value = state.cameraPackage;
-  $('[data-effect]').forEach((button) => button.classList.toggle('active', button.dataset.effect === state.effect));
+  $$('[data-effect]').forEach((button) => button.classList.toggle('active', button.dataset.effect === state.effect));
   $$('.color-choice').forEach((button) => button.classList.toggle('selected', button.dataset.color.toLowerCase() === color.toLowerCase()));
   renderLedLightingMarkers();
   renderLightingVisuals();
@@ -1523,9 +1523,9 @@ function renderMoodCards() {
 $$('[data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
 $$('[data-light-tab]').forEach((button) => button.addEventListener('click', () => setLightingTab(button.dataset.lightTab)));
 setLightingTab('ambiente');
-$('[data-go]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.go)));
+$$('[data-go]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.go)));
 $('#homeMenuTrigger')?.addEventListener('click', () => { const panel = $('#homeMenuPanel'); const open = panel.hidden; panel.hidden = !open; $('#homeMenuTrigger').setAttribute('aria-expanded', String(open)); });
-$('[data-home-menu-style]').forEach((button) => button.addEventListener('click', () => { const style = button.dataset.homeMenuStyle; $('#view-home .home-hero')?.setAttribute('data-menu-style', style); $('[data-home-menu-style]').forEach((item) => item.classList.toggle('active', item === button)); $('#homeMenuPanel').hidden = true; $('#homeMenuTrigger').setAttribute('aria-expanded', 'false'); }));
+$$('[data-home-menu-style]').forEach((button) => button.addEventListener('click', () => { const style = button.dataset.homeMenuStyle; $('#view-home .home-hero')?.setAttribute('data-menu-style', style); $$('[data-home-menu-style]').forEach((item) => item.classList.toggle('active', item === button)); $('#homeMenuPanel').hidden = true; $('#homeMenuTrigger').setAttribute('aria-expanded', 'false'); }));
 $('#lightingPower').addEventListener('click', () => setPower(!state.powered));
 $('#brightness').addEventListener('input', (event) => { state.brightness = Number(event.target.value); saveState(); render(); sendCommand(`BRIGHTNESS=${state.brightness}`); });
 $('#speed').addEventListener('input', (event) => { state.speed = Number(event.target.value); saveState(); render(); sendCommand(`SPEED=${state.speed}`); if (SOFTWARE_EFFECTS.includes(state.effect)) startSoftwareEffect(state.effect); });
@@ -1534,7 +1534,7 @@ $('#frontZoneColor').addEventListener('input', (event) => setZoneColor('front', 
 $('#rearZoneColor').addEventListener('input', (event) => setZoneColor('rear', event.target.value));
 $('#syncZoneColors').addEventListener('click', () => { state.zones = { ...state.zones, front: state.color, rear: state.color, linked: true }; state.areaColors = Object.fromEntries(LED_AREAS.map((area) => [area.id, state.color])); state.ledMap = normalizeLedMap(state.ledMap).map((item) => ({ ...item, color: state.color })); saveState(); render(); renderLedAreaControls(); if (state.firmwareFeatures.includes('LED_COLOR')) state.ledMap.forEach((item) => sendCommand(makeLedColorCommand(item.index, item.color))); toast('Todas as áreas foram sincronizadas.'); });
 $('#ledAreaColorGrid').addEventListener('change', (event) => { const input = event.target.closest('[data-area-color]'); if (input) setAreaColor(input.dataset.areaColor, input.value); });
-$('[data-effect]').forEach((button) => button.addEventListener('click', () => applyEffect(button.dataset.effect)));
+$$('[data-effect]').forEach((button) => button.addEventListener('click', () => applyEffect(button.dataset.effect)));
 $$('[data-mood]').forEach((button) => button.addEventListener('click', () => applyMood(button.dataset.mood)));
 $('#connectButton').addEventListener('click', connectBluetooth);
 $('#disconnectButton').addEventListener('click', disconnectBluetooth);
