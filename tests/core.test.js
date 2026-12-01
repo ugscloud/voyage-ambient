@@ -659,15 +659,14 @@ test('cor editada no desenvolvedor é enviada somente ao pixel físico seleciona
   assert.doesNotMatch(main, /state\.ledMap\.filter\(\(item\) => item\.area === led\.area\)\.forEach\(\(item\) => sendCommand\(makeLedColorCommand/);
 });
 
-test('mapa técnico identifica cada ponto pela área e pelo índice físico', () => {
+test('mapa técnico mantém os pixels numerados sem rótulos sobrepostos', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /led-marker-area/);
-  assert.match(main, /led-marker-index.*PIXEL \$\{led\.index\}/);
+  assert.match(main, /led-map-marker/);
+  assert.match(main, /led-marker-dot.*\\$\\{led\\.index\\}/);
   assert.match(main, /PIXEL FÍSICO/);
   assert.match(main, /FRENTE DO VEÍCULO|FRENTE/);
   assert.match(main, /PORTA-MALAS/);
 });
-
 test('firmware 0.5.5 prevê sequência física na inicialização e ao conectar BLE', (t) => {
   const firmwarePath = new URL('../../VoyageCore-0.5.5-ESP32S3-5pixels-PRIVATE/VoyageCore-0.5.5-ESP32S3-5pixels/VoyageCore-0.5.5-ESP32S3-5pixels.ino', import.meta.url);
   if (!existsSync(firmwarePath)) { t.skip('Fonte privado do firmware não é incluído no repositório público.'); return; }
