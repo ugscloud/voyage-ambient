@@ -102,7 +102,7 @@ function inferArea(entry, index) {
   }
   if (entry?.zone === 'trunk') return 'trunk';
   if (entry?.zone === 'rear') return index === 2 ? 'rear-left-seat' : 'rear-right-seat';
-  if (entry?.zone === 'front') return 'unassigned';
+  if (entry?.zone === 'front') return index === 0 ? 'driver-seat' : index === 1 ? 'passenger-seat' : 'center-console';
   return 'unassigned';
 }
 
@@ -118,7 +118,7 @@ export function normalizeLedEntry(entry, index) {
   return {
     id: `led-${index + 1}`,
     index: index + 1,
-    name: String(entry?.name || areaInfo.label || fallback.name).trim().slice(0, 32) || areaInfo.label,
+    name: area === 'unassigned' ? 'LED não mapeado' : String(entry?.name || areaInfo.label || fallback.name).trim().slice(0, 32) || areaInfo.label,
     area,
     areaLabel: areaInfo.label,
     shortLabel: areaInfo.shortLabel,
