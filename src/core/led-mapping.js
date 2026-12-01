@@ -5,6 +5,7 @@ export const LED_TYPES = ['strip', 'spot', 'area'];
 // Áreas lógicas disponíveis. O número LED 1..5 continua sendo o índice físico
 // na cadeia WS2812B; esta lista define apenas onde cada pixel está instalado.
 export const LED_AREAS = [
+  { id: 'unassigned', label: 'Ainda não mapeado', shortLabel: 'SEM MAPA', group: 'front' },
   { id: 'driver-seat', label: 'Lado esquerdo • motorista', shortLabel: 'MOTORISTA', group: 'front' },
   { id: 'passenger-seat', label: 'Lado direito • passageiro', shortLabel: 'PASSAGEIRO', group: 'front' },
   { id: 'dashboard', label: 'Centro dianteiro • painel', shortLabel: 'PAINEL', group: 'front' },
@@ -30,6 +31,7 @@ export const getLedAreaShortLabel = (areaId) => getLedArea(areaId).shortLabel;
 // Posições sugeridas no mapa técnico. São referências visuais, não sensores físicos.
 // O proprietário pode arrastar qualquer ponto depois de selecionar a área.
 export const LED_AREA_POSITIONS = {
+  unassigned: { x: 50, y: 50 },
   'driver-seat': { x: 28, y: 32 },
   'passenger-seat': { x: 72, y: 32 },
   dashboard: { x: 50, y: 22 },
@@ -73,10 +75,10 @@ export const getLedScenePreviewPosition = (areaId) => LED_SCENE_PREVIEW_POSITION
 
 const DEFAULTS = [
   { name: 'Lado do motorista', area: 'driver-seat', zone: 'front', x: 27, y: 34, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
-  { name: 'Lado do passageiro', area: 'passenger-seat', zone: 'front', x: 73, y: 34, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
-  { name: 'Console central', area: 'center-console', zone: 'front', x: 50, y: 53, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
-  { name: 'Pés traseiros esquerdo', area: 'rear-left-footwell', zone: 'rear', x: 34, y: 73, type: 'spot', length: 16, thickness: 7, color: '#22C7E8', opacity: 100 },
-  { name: 'Porta-malas', area: 'trunk', zone: 'trunk', x: 50, y: 91, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
+  { name: 'LED não mapeado', area: 'unassigned', zone: 'front', x: 42, y: 42, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
+  { name: 'LED não mapeado', area: 'unassigned', zone: 'front', x: 50, y: 50, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
+  { name: 'LED não mapeado', area: 'unassigned', zone: 'front', x: 58, y: 58, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
+  { name: 'LED não mapeado', area: 'unassigned', zone: 'front', x: 66, y: 66, type: 'spot', length: 16, thickness: 7, color: '#8B5CFF', opacity: 100 },
 ];
 
 const clamp = (value, min, max, fallback) => {
@@ -85,12 +87,18 @@ const clamp = (value, min, max, fallback) => {
 };
 
 function inferArea(entry, index) {
-  if (LED_AREAS.some((area) => area.id === entry?.area)) return entry.area;
+  if (entry?.area === 'unassigned') return 'unassigned';
+  if (LED_AREAS.some((area) => area.id === entry?.area)) {
+    const original = DEFAULTS[index];
+    const untouchedLegacyDefault = original && entry?.name === original.name && entry?.area === original.area && Number(entry?.x) === original.x && Number(entry?.y) === original.y;
+    return untouchedLegacyDefault ? 'unassigned' : entry.area;
+  }
   // Migração transparente de IDs antigos e mapas que tinham apenas front/rear/trunk.
+  if (!entry?.area && (!entry?.name || /^LED não mapeado$/i.test(entry.name))) return 'unassigned';
   if (entry?.zone === 'trunk') return 'trunk';
   if (entry?.zone === 'rear') return index === 2 ? 'rear-left-seat' : 'rear-right-seat';
   if (entry?.zone === 'front') return index === 0 ? 'driver-seat' : index === 1 ? 'passenger-seat' : 'center-console';
-  return DEFAULTS[index]?.area || 'driver-seat';
+  return DEFAULTS[index]?.area || 'unassigned';
 }
 
 export function createDefaultLedMap() {
