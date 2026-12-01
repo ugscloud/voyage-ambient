@@ -316,7 +316,7 @@ test('configuração mantém mapa dos LEDs na gravação e no backup', () => {
   const changed = config.lighting.ledMap.map((item, index) => index === 0 ? { ...item, name: 'Fita do motorista', x: 32 } : item);
   const saved = saveConfig({ ...config, lighting: { ...config.lighting, ledMap: changed } });
   assert.equal(saved.ok, true);
-  assert.equal(saved.config.lighting.ledMap[0].name, 'LED não mapeado');
+  assert.equal(saved.config.lighting.ledMap[0].name, 'Fita do motorista');
   const backup = validateBackup({ config: saved.config });
   assert.equal(backup.ok, true);
   assert.equal(backup.config.lighting.ledMap[0].x, 32);
