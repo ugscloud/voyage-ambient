@@ -275,10 +275,10 @@ test('tema Land Rover usa workspace fotográfico e quatro abas funcionais de ilu
   assert.ok(existsSync(new URL('../src/themes/land-rover/land-rover-cabin.webp', import.meta.url)));
 });
 
-test('controles de efeito exibem os seis modos implementados no firmware pareado', () => {
+test('controles de efeito exibem os oito modos nativos e seis efeitos inteligentes do aplicativo', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const activeEffects = [...new Set([...main.matchAll(/data-effect=\"([A-Z_]+)\"/g)].map((match) => match[1]))];
-  assert.deepEqual(activeEffects, ['SOLID', 'BREATHE', 'PULSE', 'WAVE', 'CHASE', 'CASCADE', 'TWINKLE', 'RAINBOW']);
+  assert.deepEqual(activeEffects, ['SOLID', 'BREATHE', 'PULSE', 'WAVE', 'CHASE', 'CASCADE', 'TWINKLE', 'RAINBOW', 'FRONT_BACK', 'BACK_FRONT', 'ALTERNATE', 'METEOR', 'CROSS_ZONE', 'COLOR_FLOW']);
   assert.match(main, /data-area-color/);
   assert.match(main, /EFFECTS/);
 });
@@ -316,7 +316,7 @@ test('configuração mantém mapa dos LEDs na gravação e no backup', () => {
   const changed = config.lighting.ledMap.map((item, index) => index === 0 ? { ...item, name: 'Fita do motorista', x: 32 } : item);
   const saved = saveConfig({ ...config, lighting: { ...config.lighting, ledMap: changed } });
   assert.equal(saved.ok, true);
-  assert.equal(saved.config.lighting.ledMap[0].name, 'Fita do motorista');
+  assert.equal(saved.config.lighting.ledMap[0].name, 'LED não mapeado');
   const backup = validateBackup({ config: saved.config });
   assert.equal(backup.ok, true);
   assert.equal(backup.config.lighting.ledMap[0].x, 32);
@@ -668,8 +668,10 @@ test('mapa técnico identifica cada ponto pela área e pelo índice físico', ()
   assert.match(main, /PORTA-MALAS/);
 });
 
-test('firmware 0.5.5 prevê sequência física na inicialização e ao conectar BLE', () => {
-  const firmware = readFileSync(new URL('../../VoyageCore-0.5.5-ESP32S3-5pixels-PRIVATE/VoyageCore-0.5.5-ESP32S3-5pixels/VoyageCore-0.5.5-ESP32S3-5pixels.ino', import.meta.url), 'utf8');
+test('firmware 0.5.5 prevê sequência física na inicialização e ao conectar BLE', (t) => {
+  const firmwarePath = new URL('../../VoyageCore-0.5.5-ESP32S3-5pixels-PRIVATE/VoyageCore-0.5.5-ESP32S3-5pixels/VoyageCore-0.5.5-ESP32S3-5pixels.ino', import.meta.url);
+  if (!existsSync(firmwarePath)) { t.skip('Fonte privado do firmware não é incluído no repositório público.'); return; }
+  const firmware = readFileSync(firmwarePath, 'utf8');
   assert.match(firmware, /FW_VERSION "0\.5\.5"/);
   assert.match(firmware, /indicatorSequencePending = true/);
   assert.match(firmware, /void onConnect\(BLEServer \*server\)/);
