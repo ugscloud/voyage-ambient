@@ -42,3 +42,77 @@
 .led-area-color-card:hover{border-color:rgba(225,204,160,.42);background:rgba(225,204,160,.07)}
 @media(max-width:760px){.ambient-theme-card{min-height:104px}.ambient-effects-grid-expanded{grid-template-columns:repeat(2,minmax(0,1fr))}.lighting-mapping-card .led-map-layout{grid-template-columns:1fr}.lighting-mapping-card .led-map-stage{min-height:300px}.lighting-mapping-card .led-tester-head{align-items:flex-start;flex-direction:column}.lighting-mapping-card .led-tester-actions{width:100%;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.ambient-theme-card,.ambient-theme-card:before,.effect-visual:before{animation:none!important;transition:none!important}}
+
+
+/* 0.5 lighting correction — clean scene preview, zones and physical mapping */
+.ambient-cabin-panel{
+  background-image:var(--cabin-scene-image,url('./land-rover-cabin.webp')) !important;
+  background-size:cover !important;
+  background-position:center 48% !important;
+  background-repeat:no-repeat !important;
+  filter:none !important;
+}
+.ambient-cabin-photo{display:none!important;transform:none!important;filter:none!important}
+#ambientCabinLedMarkers,.ambient-cabin-led-layer{display:none!important}
+.ambient-cabin-vignette{pointer-events:none}
+.ambient-cabin-panel[data-powered="false"]{filter:none!important}
+.ambient-cabin-panel:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(2,7,13,.12),transparent 64%),linear-gradient(0deg,rgba(2,7,13,.48),transparent 34%)}
+.ambient-cabin-heading,.ambient-cabin-caption{z-index:2}
+.ambient-zones-clean{margin-top:12px;padding:16px;border:1px solid rgba(255,255,255,.11);border-radius:13px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(0,0,0,.16))}
+.zone-hidden-legacy{display:none!important}
+#lighting-panel-zonas .ambient-area-color-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#lighting-panel-zonas .led-area-color-card{min-height:62px;padding:12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.025)}
+#lighting-panel-zonas .led-area-color-card input{width:38px;height:30px;flex:0 0 38px}
+#lighting-panel-zonas .led-area-empty-note{padding:24px;text-align:center}
+#lighting-panel-zonas .ambient-zone-footer{display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(0,0,0,.14)}
+#lighting-panel-zonas .ambient-zone-footer p{margin:0;line-height:1.5}
+.lighting-mapping-card{width:100%;max-width:none}
+.lighting-mapping-card .dev-section-heading h2{font-size:clamp(18px,2vw,24px)}
+.lighting-mapping-card .led-map-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.lighting-mapping-card .led-map-stage{height:clamp(260px,34vh,390px);min-height:260px;max-height:390px;background:radial-gradient(ellipse at 50% 48%,rgba(35,57,73,.52),transparent 64%),linear-gradient(145deg,#101d28,#070d14)}
+.lighting-mapping-card .led-map-stage .led-schematic{position:absolute;inset:0;overflow:hidden}
+.lighting-mapping-card .led-schematic:before{inset:9% 33%;border:2px solid rgba(221,231,237,.32);border-radius:42% 42% 32% 32%;background:linear-gradient(90deg,rgba(255,255,255,.035),rgba(255,255,255,.09),rgba(255,255,255,.035));}
+.lighting-mapping-card .led-schematic:after{content:"";position:absolute;left:39%;right:39%;top:22%;bottom:22%;border:1px solid rgba(218,199,157,.24);border-radius:20px;background:linear-gradient(180deg,rgba(218,199,157,.08),transparent 30%,rgba(218,199,157,.05))}
+.lighting-mapping-card .led-map-canvas{position:absolute;inset:13% 36%;display:flex;flex-direction:column;justify-content:space-between;gap:7px;opacity:.9}
+.lighting-mapping-card .led-map-region{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:25%;border:1px solid rgba(210,222,230,.16);border-radius:9px;background:rgba(9,19,28,.55);text-align:center}
+.lighting-mapping-card .led-map-region-title{font-size:8px;letter-spacing:1.4px;color:rgba(232,238,240,.66)}
+.lighting-mapping-card .led-map-region-labels,.lighting-mapping-card .led-map-region-name{font-size:7px;letter-spacing:.8px;color:rgba(232,238,240,.48)}
+.lighting-mapping-card .led-map-region-labels{display:flex;justify-content:space-around;width:100%;margin-top:8px}
+.lighting-mapping-card .led-map-direction{font-size:8px;letter-spacing:2px;color:#d6c49c}
+.lighting-mapping-card .led-map-help{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:7px;letter-spacing:1px;color:rgba(221,230,235,.48)}
+.lighting-mapping-card .led-schematic-markers{pointer-events:none}
+.lighting-mapping-card .led-map-marker{pointer-events:auto;width:34px;height:34px;border:1px solid rgba(255,255,255,.72);background:rgba(7,14,21,.92);box-shadow:0 4px 15px #0009}
+.lighting-mapping-card .led-map-marker:before{display:none}
+.lighting-mapping-card .led-map-marker span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--led-color);color:#061018;font-size:11px;font-weight:800;text-shadow:none}
+.lighting-mapping-card .led-map-marker b,.lighting-mapping-card .led-map-marker small{display:none!important}
+.lighting-mapping-card .led-map-side{display:grid;grid-template-columns:minmax(240px,.85fr) minmax(0,1.15fr);gap:12px;align-items:start}
+.lighting-mapping-card .led-map-list-head{grid-column:1/-1}
+.lighting-mapping-card .led-map-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.lighting-mapping-card .led-map-list-row{min-width:0;padding:7px}
+.lighting-mapping-card .led-map-editor{grid-column:2;grid-row:2 / span 2}
+.lighting-mapping-card .led-tester-panel{margin-top:14px}
+.lighting-mapping-card .led-tester-list{grid-template-columns:repeat(5,minmax(0,1fr))}
+.lighting-mapping-card .led-map-save-row{margin-top:14px}
+.ambient-effects-grid-expanded{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ambient-effects-grid-expanded .effect-button{min-height:132px}
+.effect-front-back:before{left:8%;width:20%;right:auto;background:linear-gradient(90deg,transparent,var(--ambient),#fff);animation:voyage-effect-chase 1.6s ease-in-out infinite}
+.effect-back-front:before{right:8%;left:auto;width:20%;background:linear-gradient(270deg,transparent,var(--ambient),#fff);animation:voyage-effect-chase 1.6s ease-in-out infinite reverse}
+.effect-alternate:before{height:9px;background:repeating-linear-gradient(90deg,var(--ambient) 0 7px,transparent 7px 15px);animation:voyage-effect-pulse 1.2s ease-in-out infinite}
+.effect-meteor:before{left:0;right:auto;width:35%;background:linear-gradient(90deg,transparent,var(--ambient),#fff);animation:voyage-effect-chase 1s linear infinite}
+.effect-cross-zone:before{height:12px;background:linear-gradient(90deg,var(--ambient) 0 48%,transparent 48% 52%,#fff 52%);background-size:220% 100%;animation:voyage-effect-wave 1.8s linear infinite}
+.effect-color-flow:before{height:8px;background:linear-gradient(90deg,#20c8ff,#9165ff,#ff477e,#ffb347,#20c8ff);background-size:240% 100%;animation:voyage-effect-wave 2.4s linear infinite}
+@media(max-width:900px){
+  .lighting-mapping-card .led-map-side{grid-template-columns:1fr}
+  .lighting-mapping-card .led-map-editor{grid-column:1;grid-row:auto}
+  .lighting-mapping-card .led-map-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ambient-effects-grid-expanded{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  #lighting-panel-zonas .ambient-area-color-grid{grid-template-columns:1fr}
+  #lighting-panel-zonas .ambient-zone-footer{align-items:stretch;flex-direction:column}
+  .lighting-mapping-card .led-tester-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lighting-mapping-card .led-map-list{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .effect-front-back:before,.effect-back-front:before,.effect-alternate:before,.effect-meteor:before,.effect-cross-zone:before,.effect-color-flow:before{animation:none!important}
+}
