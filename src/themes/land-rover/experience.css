@@ -1111,3 +1111,29 @@
 }
 
 @media (max-width:760px) { #lighting-panel-zonas .lighting-led-summary { display:none !important; } }
+
+
+/* 0.5.1 — four selectable home-screen compositions */
+.home-top-actions{display:flex;align-items:center;gap:18px}
+.home-menu-wrap{position:relative;z-index:8}
+.home-menu-trigger{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 13px;border:1px solid rgba(225,213,184,.48);border-radius:8px;background:rgba(5,12,18,.48);color:#f3e8ce;font-size:10px;letter-spacing:1.4px;cursor:pointer;backdrop-filter:blur(12px)}
+.home-menu-trigger:hover,.home-menu-trigger[aria-expanded="true"]{background:rgba(218,195,150,.16);border-color:#d8c397}
+.home-menu-panel{position:absolute;top:calc(100% + 9px);right:0;width:min(240px,calc(100vw - 30px));display:flex;flex-direction:column;gap:5px;padding:10px;border:1px solid rgba(222,205,165,.3);border-radius:12px;background:rgba(7,14,21,.96);box-shadow:0 18px 48px #0009;backdrop-filter:blur(18px)}
+.home-menu-panel[hidden]{display:none}
+.home-menu-panel>span{padding:5px 8px 8px;color:#cbb98e;font-size:8px;letter-spacing:1.5px}
+.home-menu-panel button{padding:10px 11px;border:1px solid transparent;border-radius:7px;background:transparent;color:#dce3e6;text-align:left;font-size:11px;cursor:pointer}
+.home-menu-panel button:hover,.home-menu-panel button.active{border-color:rgba(218,195,150,.38);background:rgba(218,195,150,.1);color:#f4dfb5}
+#view-home .home-hero[data-menu-style="1"]{background-image:url('./land-rover-hero.webp');background-position:59% 48%}
+#view-home .home-hero[data-menu-style="2"]{background-image:url('./land-rover-cabin.webp');background-position:center 45%}
+#view-home .home-hero[data-menu-style="3"]{background-image:url('./scenes/moonlight.webp');background-position:center 52%}
+#view-home .home-hero[data-menu-style="4"]{background-image:url('./scenes/aurora.webp');background-position:center 48%}
+#view-home .home-hero[data-menu-style="3"] .home-hero:before{background:linear-gradient(90deg,rgba(3,8,14,.9),rgba(3,8,14,.38) 68%),linear-gradient(0deg,rgba(3,8,14,.92),transparent 60%)}
+#view-home .home-hero[data-menu-style="4"] .home-feature-card{border-color:rgba(167,190,220,.32)}
+@media(max-width:760px){
+  .home-hero-topline{align-items:flex-start}
+  .home-top-actions{gap:8px}
+  .home-hero-weather{display:none}
+  .home-menu-trigger{min-height:36px;padding:0 10px}
+  .home-menu-panel{right:0}
+}
+@media(prefers-reduced-motion:reduce){.home-menu-trigger,.home-menu-panel button{transition:none!important}}
