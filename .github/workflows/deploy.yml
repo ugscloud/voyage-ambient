@@ -30,6 +30,9 @@ jobs:
       - name: Instalar dependências
         run: npm install
 
+      - name: Testes automatizados
+        run: npm test
+
       - name: Compilar aplicativo
         run: npm run build -- --base=/voyage-ambient/
 
